@@ -1,0 +1,22 @@
+{%- comment -%}
+  LOVY section header — eyebrow + heading.
+  Usage: {% render 'lovy-section-header', eyebrow: '...', heading: '...', align: 'center' %}
+  Params:
+    eyebrow       - small uppercase label (optional)
+    heading       - main heading text (optional)
+    align         - 'left' (default) | 'center'
+    heading_class - extra heading modifier, e.g. 'lovy-heading--lg'
+    heading_tag   - 'h1' | 'h2' (default 'h2')
+{%- endcomment -%}
+{%- liquid
+  assign h_tag = heading_tag | default: 'h2'
+  assign h_align = align | default: 'left'
+-%}
+{%- if eyebrow != blank or heading != blank -%}
+  <div class="lovy-section-header lovy-section-header--{{ h_align }}">
+    {%- if eyebrow != blank -%}<p class="lovy-eyebrow">{{ eyebrow }}</p>{%- endif -%}
+    {%- if heading != blank -%}
+      <{{ h_tag }} class="lovy-heading{% if heading_class != blank %} {{ heading_class }}{% endif %}">{{ heading }}</{{ h_tag }}>
+    {%- endif -%}
+  </div>
+{%- endif -%}

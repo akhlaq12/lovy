@@ -1,0 +1,510 @@
+<!doctype html>
+<!--
+  LOVY — Static preview (DEV ONLY, not part of the Shopify theme)
+  ------------------------------------------------------------------
+  This file exists only so you can eyeball the design/responsive/JS in a
+  plain browser. It reuses the real assets/lovy-base.css + the real JS in
+  assets/, and inlines each section's CSS. Liquid-driven data (real
+  products, localization, payment icons) is mocked with placeholders.
+  Delete this file before deploying the theme — Shopify never uses it.
+
+  To view: double-click it, OR drop the whole project folder into Laragon's
+  www and open http://<project>.test/preview.html
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LOVY — Homepage Preview</title>
+  <!-- Plus Jakarta Sans (loaded in the theme via the lovy-head snippet) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <!-- Real shared design system (tokens + shared components) -->
+  <link rel="stylesheet" href="assets/lovy-base.css" />
+  <style>
+    /* Preview-only helpers */
+    body { margin: 0; font-family: var(--lovy-font); }
+    .ph {
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #e9eaf0, #d7dae6);
+      color: #8a8ea6; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase;
+    }
+    .i { display: block; }
+
+    /* ===== Announcement ===== */
+    .lovy-announce { background: var(--lovy-announce-bg, var(--lovy-indigo)); color: var(--lovy-announce-fg, #fff); }
+    .lovy-announce__inner { display:flex; align-items:center; justify-content:center; gap:44px; padding-block:12px; text-align:center; }
+    .lovy-announce__msg { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1.15; }
+    .lovy-announce__title { font-weight:800; font-size:1.1875rem; letter-spacing:.06em; text-transform:uppercase; }
+    .lovy-announce__sub { font-size:.8125rem; opacity:.9; }
+    .lovy-announce__timer { display:inline-flex; align-items:flex-start; gap:10px; }
+    .lovy-announce__unit { display:inline-flex; flex-direction:column; align-items:center; min-width:40px; }
+    .lovy-announce__num { font-variant-numeric:tabular-nums; font-weight:700; font-size:2.25rem; line-height:1; }
+    .lovy-announce__label { margin-top:4px; font-size:.6875rem; letter-spacing:.04em; opacity:.8; text-transform:lowercase; }
+    .lovy-announce__sep { align-self:flex-start; font-weight:700; font-size:1.875rem; line-height:1; opacity:.5; }
+    @media (max-width:767px){ .lovy-announce__inner{gap:18px;padding-inline:12px} .lovy-announce__title{font-size:.9375rem} .lovy-announce__sub{display:none} .lovy-announce__unit{min-width:28px} .lovy-announce__num{font-size:1.5rem} .lovy-announce__label{font-size:.5625rem} .lovy-announce__sep{font-size:1.25rem} }
+
+    /* ===== Header ===== */
+    .lovy-header { background:#fff; color:var(--lovy-ink); border-bottom:1px solid var(--lovy-border); }
+    .lovy-header__inner { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; min-height:64px; gap:12px; }
+    .lovy-header__left { justify-self:start; }
+    .lovy-header__right { justify-self:end; display:inline-flex; align-items:center; gap:6px; }
+    .lovy-header__logo { justify-self:center; display:inline-flex; align-items:center; text-decoration:none; color:inherit; }
+    .lovy-header__wordmark { font-size:1.75rem; font-weight:500; letter-spacing:.28em; color:var(--lovy-indigo); padding-left:.28em; }
+    .lovy-header__wordmark--sm { font-size:1.25rem; }
+    .lovy-header__icon { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; color:inherit; background:none; border:none; border-radius:var(--lovy-radius-sm); cursor:pointer; text-decoration:none; position:relative; }
+    .lovy-header__icon:hover { background:var(--lovy-surface); }
+    .lovy-header__cart-count { position:absolute; top:4px; right:4px; min-width:16px; height:16px; padding:0 4px; display:inline-flex; align-items:center; justify-content:center; font-size:.625rem; font-weight:700; color:#fff; background:var(--lovy-indigo); border-radius:var(--lovy-radius-pill); }
+    .lovy-header__overlay { position:fixed; inset:0; background:rgba(27,28,85,.45); opacity:0; visibility:hidden; transition:opacity .25s ease, visibility .25s ease; z-index:70; }
+    .lovy-header__overlay.is-open { opacity:1; visibility:visible; }
+    .lovy-header__drawer { position:fixed; top:0; left:0; bottom:0; width:min(82vw,340px); background:#fff; transform:translateX(-100%); transition:transform .28s ease; z-index:80; padding:20px; overflow-y:auto; }
+    .lovy-header__drawer.is-open { transform:translateX(0); }
+    .lovy-header__drawer-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+    .lovy-header__menu { list-style:none; margin:0; padding:0; }
+    .lovy-header__menu li { border-bottom:1px solid var(--lovy-border); }
+    .lovy-header__menu a { display:block; padding:15px 4px; color:var(--lovy-ink); text-decoration:none; font-weight:600; font-size:1.0625rem; }
+    @media (min-width:768px){ .lovy-header__burger{display:none} .lovy-header:not(.lovy-header--icons-desktop) .lovy-header__right{display:none} .lovy-header__overlay,.lovy-header__drawer{display:none} }
+
+    /* ===== Hero ===== */
+    .lovy-hero { position:relative; overflow:hidden; background:linear-gradient(115deg,var(--lovy-hero-from) 0%,var(--lovy-hero-to) 100%); isolation:isolate; }
+    .lovy-hero__inner { position:static; display:grid; grid-template-columns:1.05fr 1fr; align-items:center; gap:24px; padding-top:40px; padding-bottom:40px; min-height:620px; }
+    .lovy-hero__content { display:flex; flex-direction:column; align-items:flex-start; gap:20px; max-width:520px; padding-block:24px; }
+    .lovy-hero__title { color:var(--lovy-indigo); }
+    .lovy-hero__text { max-width:440px; color:var(--lovy-hero-body); }
+    .lovy-hero__cta { margin-top:4px; }
+    .lovy-hero__media { position:absolute; top:0; right:0; bottom:0; left:auto; width:62%; display:flex; align-items:flex-end; justify-content:flex-end; pointer-events:none; }
+    .lovy-hero__img { height:100%; width:auto; max-width:none; object-fit:contain; object-position:bottom right; }
+    @media (max-width:900px){ .lovy-hero__inner{grid-template-columns:1fr; min-height:0; gap:8px} .lovy-hero__content{max-width:none} .lovy-hero__media{position:static; inset:auto; width:auto; margin:8px -20px -1px; justify-content:center} .lovy-hero__img{height:auto; width:100%; max-width:480px; object-position:bottom center} }
+
+    /* ===== Products ===== */
+    .lovy-products { background:#fff; }
+    .lovy-products__carousel .lovy-carousel__track { grid-auto-columns:76%; }
+    @media (min-width:560px){ .lovy-products__carousel .lovy-carousel__track { grid-auto-columns:45%; } }
+    @media (min-width:1000px){ .lovy-products__carousel .lovy-carousel__track { grid-auto-columns:calc((100% - 48px)/3); } }
+
+    /* ===== About ===== */
+    .lovy-about__card { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:40px; background:var(--lovy-surface); border-radius:var(--lovy-radius-lg); padding:48px; }
+    .lovy-about__content { display:flex; flex-direction:column; align-items:flex-start; }
+    .lovy-about__content .lovy-heading { margin-bottom:14px; }
+    .lovy-about__text { max-width:460px; margin-bottom:24px; }
+    .lovy-about__features { list-style:none; margin:0 0 28px; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:16px 28px; width:100%; }
+    .lovy-about__feature { display:flex; align-items:center; gap:10px; }
+    .lovy-about__feature-icon { flex:none; color:var(--lovy-indigo); display:inline-flex; }
+    .lovy-about__feature-text { font-size:.9375rem; font-weight:500; color:var(--lovy-ink); }
+    .lovy-about__media { position:relative; display:flex; justify-content:center; }
+    .lovy-about__img { width:100%; height:300px; }
+    .lovy-about__badge { position:absolute; top:-6px; right:0; width:clamp(78px,9vw,118px); height:clamp(78px,9vw,118px); border-radius:50%; }
+    @media (max-width:900px){ .lovy-about__card{grid-template-columns:1fr; gap:28px; padding:32px 24px} }
+    @media (max-width:480px){ .lovy-about__features{grid-template-columns:1fr} .lovy-about__card{padding:26px 18px} }
+
+    /* ===== Benefits tabs ===== */
+    .lovy-bt { background:#fff; }
+    .lovy-bt__list { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-bottom:44px; }
+    .lovy-bt__tab { padding:12px 26px; border:1.5px solid var(--lovy-border); border-radius:var(--lovy-radius-sm); background:#fff; color:var(--lovy-ink); font-family:var(--lovy-font); font-size:.9375rem; font-weight:600; cursor:pointer; transition:.18s; }
+    .lovy-bt__tab:hover { border-color:var(--lovy-indigo); }
+    .lovy-bt__tab[aria-selected="true"] { background:var(--lovy-indigo); border-color:var(--lovy-indigo); color:#fff; }
+    .lovy-bt__grid { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:28px; }
+    .lovy-bt__col { display:flex; flex-direction:column; gap:20px; }
+    .lovy-bt__card { border:1.5px solid var(--lovy-border); border-radius:var(--lovy-radius-md); padding:18px 20px; text-align:center; background:#fff; }
+    .lovy-bt__card-title { margin:0 0 6px; font-size:1rem; font-weight:700; color:var(--lovy-ink); }
+    .lovy-bt__card-text { margin:0; font-size:.8125rem; line-height:1.5; color:var(--lovy-body); }
+    .lovy-bt__media { display:flex; justify-content:center; }
+    .lovy-bt__img { width:100%; max-width:320px; height:340px; }
+    @media (max-width:900px){ .lovy-bt__grid{grid-template-columns:1fr; gap:20px} .lovy-bt__media{order:-1} .lovy-bt__col{gap:16px} }
+    @media (min-width:560px) and (max-width:900px){ .lovy-bt__col{display:grid; grid-template-columns:1fr 1fr} }
+
+    /* ===== Why choose ===== */
+    .lovy-why { background:var(--lovy-surface); }
+    .lovy-why__grid { display:grid; grid-template-columns:1fr 1fr; align-items:stretch; }
+    .lovy-why__collage { position:relative; min-height:360px; overflow:hidden; }
+    .lovy-why__strips { display:grid; grid-template-columns:repeat(3,1fr); height:100%; }
+    .lovy-why__strip { position:relative; overflow:hidden; }
+    .lovy-why__strip .ph { width:100%; height:100%; }
+    .lovy-why__overlay { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:clamp(110px,22%,190px); height:200px; border-radius:12px; }
+    .lovy-why__content { display:flex; flex-direction:column; align-items:flex-start; gap:18px; padding:clamp(36px,5vw,72px) clamp(20px,6vw,80px); }
+    .lovy-why__content .lovy-heading { color:var(--lovy-indigo); }
+    .lovy-why__text { max-width:520px; }
+    .lovy-why__list { list-style:none; margin:4px 0; padding:0; display:flex; flex-direction:column; gap:12px; }
+    .lovy-why__item { display:flex; align-items:center; gap:10px; font-size:.9375rem; font-weight:600; color:var(--lovy-ink); }
+    .lovy-why__check { flex:none; color:var(--lovy-indigo); display:inline-flex; }
+    .lovy-why__cta { margin-top:6px; }
+    @media (max-width:900px){ .lovy-why__grid{grid-template-columns:1fr} .lovy-why__collage{min-height:300px} }
+
+    /* ===== Testimonials ===== */
+    .lovy-tst { background:#fff; }
+    .lovy-tst__head { text-align:center; margin-bottom:16px; }
+    .lovy-tst__rating { display:inline-flex; margin-bottom:10px; }
+    .lovy-tst__heading { color:var(--lovy-indigo); }
+    .lovy-tst__carousel .lovy-carousel__track { grid-auto-columns:84%; align-items:stretch; padding-bottom:14px; }
+    @media (min-width:600px){ .lovy-tst__carousel .lovy-carousel__track { grid-auto-columns:47%; } }
+    @media (min-width:1000px){ .lovy-tst__carousel .lovy-carousel__track { grid-auto-columns:calc((100% - 48px)/3); } }
+    .lovy-tst__card { display:flex; flex-direction:column; padding:20px 22px; background:#fff; border:1.5px solid var(--lovy-border); border-radius:var(--lovy-radius-md); box-shadow:var(--lovy-shadow-sm); }
+    .lovy-tst__stars { display:inline-flex; gap:2px; color:var(--lovy-star); margin-bottom:8px; }
+    .lovy-tst__title { margin:0 0 6px; font-size:.9375rem; font-weight:700; color:var(--lovy-ink); }
+    .lovy-tst__body { margin:0 0 12px; font-size:.8125rem; line-height:1.55; font-style:italic; color:var(--lovy-body); }
+    .lovy-tst__meta { margin-top:2px; display:flex; flex-direction:column; gap:1px; }
+    .lovy-tst__name { font-size:.8125rem; font-weight:700; color:var(--lovy-ink); }
+    .lovy-tst__tag { font-size:.6875rem; color:var(--lovy-muted); }
+
+    /* ===== FAQ ===== */
+    .lovy-faq { background:var(--lovy-surface); }
+    .lovy-faq__inner { max-width:900px; }
+    .lovy-faq .lovy-section-header { text-align:center; }
+    .lovy-faq .lovy-heading { color:var(--lovy-indigo); }
+    .lovy-faq__list { border-top:1px solid var(--lovy-border); }
+    .lovy-faq__item { border-bottom:1px solid var(--lovy-border); }
+    .lovy-faq__q { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 4px; cursor:pointer; list-style:none; font-size:.9375rem; font-weight:600; color:var(--lovy-ink); }
+    .lovy-faq__q::-webkit-details-marker { display:none; }
+    .lovy-faq__icon { position:relative; flex:none; width:16px; height:16px; }
+    .lovy-faq__icon::before,.lovy-faq__icon::after { content:""; position:absolute; background:var(--lovy-indigo); transition:.2s; }
+    .lovy-faq__icon::before { top:50%; left:0; width:100%; height:2px; transform:translateY(-50%); }
+    .lovy-faq__icon::after { left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); }
+    .lovy-faq__item[open] .lovy-faq__icon::after { opacity:0; transform:translateX(-50%) rotate(90deg); }
+    .lovy-faq__a { padding:0 4px 22px; max-width:760px; font-size:.9375rem; line-height:1.6; color:var(--lovy-body); }
+    .lovy-faq__a > :first-child { margin-top:0; } .lovy-faq__a > :last-child { margin-bottom:0; }
+
+    /* ===== Footer ===== */
+    .lovy-footer { background:linear-gradient(180deg,var(--lovy-indigo) 0%,var(--lovy-indigo-dark) 100%); color:#fff; padding-block:56px 40px; }
+    .lovy-footer a { color:inherit; }
+    .lovy-footer__top { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:24px; padding-bottom:40px; }
+    .lovy-footer__label { display:block; font-size:.8125rem; opacity:.85; margin-bottom:8px; }
+    .lovy-footer__select { position:relative; display:inline-block; }
+    .lovy-footer__select select { appearance:none; -webkit-appearance:none; min-width:220px; padding:12px 42px 12px 14px; background:rgba(255,255,255,.06); color:inherit; border:1px solid rgba(255,255,255,.3); border-radius:var(--lovy-radius-sm); font-family:var(--lovy-font); font-size:.875rem; cursor:pointer; }
+    .lovy-footer__select select option { color:#111; }
+    .lovy-footer__select-caret { position:absolute; right:12px; top:50%; transform:translateY(-50%); pointer-events:none; display:inline-flex; opacity:.85; }
+    .lovy-footer__pay { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .lovy-footer__pay-icon { width:38px; height:24px; border-radius:4px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:.5rem; color:#555; font-weight:700; }
+    .lovy-footer__disclaimer { max-width:820px; margin:0 auto; text-align:center; font-size:.75rem; line-height:1.7; opacity:.8; }
+    .lovy-footer__links { list-style:none; margin:24px 0 0; padding:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 24px; }
+    .lovy-footer__links li { position:relative; }
+    .lovy-footer__links li + li::before { content:"|"; position:absolute; left:-14px; opacity:.4; }
+    .lovy-footer__links a { font-size:.8125rem; text-decoration:none; opacity:.9; }
+    @media (max-width:767px){ .lovy-footer__top{flex-direction:column; align-items:stretch} }
+  </style>
+</head>
+<body>
+
+  <!-- Icon sprite (mirrors snippets/lovy-icon.liquid) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ic-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.9l-5.8 3.06 1.1-6.46-4.69-4.58 6.49-.94L12 2.5z"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5 5 11-11"/></symbol>
+    <symbol id="ic-check-square" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><path d="M7 12.2l3.2 3.2L17 8.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-arrow-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="ic-chevron-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="ic-chevron-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="ic-chevron-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ic-cart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.4" fill="currentColor"/><circle cx="18" cy="21" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="ic-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="ic-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2 6h11v9H2zM13 9h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="18" r="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="ic-tag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 11.5V4h7.5L21 14.5 14.5 21 3 11.5z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-droplet" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3s6 6.5 6 10.5a6 6 0 0 1-12 0C6 9.5 12 3 12 3z"/></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="ic-leaf" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 20c8 1 15-4 15-14 0 0-11-2-14 6-1.4 3.7 1 6 1 6z"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <!-- 1. Announcement + countdown -->
+  <div class="lovy-announce" data-lovy-announcement>
+    <div class="lovy-announce__inner lovy-container">
+      <div class="lovy-announce__msg">
+        <span class="lovy-announce__title">4TH OF JULY SALE</span>
+        <span class="lovy-announce__sub">Shop Now and Get Up To 62% Off</span>
+      </div>
+      <div class="lovy-announce__timer" data-lovy-countdown data-deadline="2026-07-16T23:59" aria-label="Sale ends in">
+        <span class="lovy-announce__unit"><span class="lovy-announce__num" data-cd="hours">00</span><span class="lovy-announce__label">hours</span></span>
+        <span class="lovy-announce__sep" aria-hidden="true">:</span>
+        <span class="lovy-announce__unit"><span class="lovy-announce__num" data-cd="mins">00</span><span class="lovy-announce__label">mins</span></span>
+        <span class="lovy-announce__sep" aria-hidden="true">:</span>
+        <span class="lovy-announce__unit"><span class="lovy-announce__num" data-cd="secs">00</span><span class="lovy-announce__label">secs</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Header -->
+  <header class="lovy-header" data-lovy-header>
+    <div class="lovy-header__inner lovy-container">
+      <div class="lovy-header__left">
+        <button class="lovy-header__icon lovy-header__burger" type="button" data-lovy-drawer-open aria-expanded="false" aria-label="Open menu"><svg class="i" width="24" height="24"><use href="#ic-menu"/></svg></button>
+      </div>
+      <a class="lovy-header__logo" href="#" aria-label="LOVY home"><span class="lovy-header__wordmark">LOVY</span></a>
+      <div class="lovy-header__right">
+        <a class="lovy-header__icon" href="#" aria-label="Search"><svg class="i" width="22" height="22"><use href="#ic-search"/></svg></a>
+        <a class="lovy-header__icon lovy-header__cart" href="#" aria-label="Cart, 2 items"><svg class="i" width="22" height="22"><use href="#ic-cart"/></svg><span class="lovy-header__cart-count">2</span></a>
+      </div>
+    </div>
+    <div class="lovy-header__overlay" data-lovy-drawer-overlay></div>
+    <nav class="lovy-header__drawer" data-lovy-drawer aria-label="Main menu">
+      <div class="lovy-header__drawer-top">
+        <span class="lovy-header__wordmark lovy-header__wordmark--sm">LOVY</span>
+        <button class="lovy-header__icon" type="button" data-lovy-drawer-close aria-label="Close menu"><svg class="i" width="24" height="24"><use href="#ic-close"/></svg></button>
+      </div>
+      <ul class="lovy-header__menu">
+        <li><a href="#">Shop</a></li>
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#">Reviews</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- 3. Marquee -->
+  <div class="lovy-marquee" role="marquee" aria-label="Store highlights">
+    <div class="lovy-marquee__track">
+      <div class="lovy-marquee__group">
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-tag"/></svg><span>Up To 62% Off</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-truck"/></svg><span>Free Shipping</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-clock"/></svg><span>Sale Ends Today</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-tag"/></svg><span>Up To 62% Off</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-truck"/></svg><span>Free Shipping</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-clock"/></svg><span>Sale Ends Today</span></span>
+      </div>
+      <div class="lovy-marquee__group" aria-hidden="true">
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-tag"/></svg><span>Up To 62% Off</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-truck"/></svg><span>Free Shipping</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-clock"/></svg><span>Sale Ends Today</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-tag"/></svg><span>Up To 62% Off</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-truck"/></svg><span>Free Shipping</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-clock"/></svg><span>Sale Ends Today</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Hero -->
+  <section class="lovy-hero">
+    <div class="lovy-hero__inner lovy-container">
+      <div class="lovy-hero__content">
+        <span class="lovy-rating"><span class="lovy-rating__stars" aria-hidden="true"><svg class="i" width="16" height="16"><use href="#ic-star"/></svg><svg class="i" width="16" height="16"><use href="#ic-star"/></svg><svg class="i" width="16" height="16"><use href="#ic-star"/></svg><svg class="i" width="16" height="16"><use href="#ic-star"/></svg><svg class="i" width="16" height="16"><use href="#ic-star"/></svg></span><span class="lovy-rating__text">Rated <strong>4.8 Excellent</strong> from 15,000+ Customers</span></span>
+        <h1 class="lovy-heading lovy-heading--lg lovy-hero__title">The Surprising Root Cause of Leaks, Urgency, and Sleepless Nights</h1>
+        <p class="lovy-text lovy-hero__text">UroControl restores healthy bladder function by nourishing estrogen-sensitive tissues and rebalancing the natural support system — the root cause of leaks, urgency, and nighttime discomfort.</p>
+        <div class="lovy-hero__cta"><a href="#" class="lovy-btn lovy-btn--primary">Shop Now</a></div>
+        <p class="lovy-guarantee"><svg class="i" width="15" height="15"><use href="#ic-check"/></svg><span>90-Day Risk-Free Guarantee</span></p>
+      </div>
+      <div class="lovy-hero__media"><img src="assets/lovy-hero.png" alt="Woman taking LOVY UroControl supplement" class="lovy-hero__img" onerror="var d=document.createElement('div');d.className='ph lovy-hero__img';d.textContent='Save the image to assets/lovy-hero.png';this.replaceWith(d);"></div>
+    </div>
+  </section>
+
+  <!-- 5. Shop Our Products -->
+  <section class="lovy-section lovy-products" style="--lovy-pt:64px;--lovy-pb:64px">
+    <div class="lovy-container">
+      <div class="lovy-section-header lovy-section-header--left"><p class="lovy-eyebrow">FEEL BETTER TODAY</p><h2 class="lovy-heading">Shop Our Products</h2></div>
+      <div class="lovy-carousel lovy-products__carousel" data-lovy-carousel>
+        <div class="lovy-carousel__track" data-lovy-carousel-track role="list">
+          <!-- product cards -->
+          <div class="lovy-products__item" role="listitem"><a class="lovy-product-card" href="#"><span class="lovy-product-card__media"><span class="ph" style="position:absolute;inset:0">UroControl</span></span><span class="lovy-product-card__body"><span class="lovy-product-card__info"><span class="lovy-product-card__title">UroControl 1 Bottle</span><span class="lovy-product-card__desc">Short description here.</span></span><span class="lovy-product-card__arrow"><svg class="i" width="22" height="22"><use href="#ic-arrow-right"/></svg></span></span></a></div>
+          <div class="lovy-products__item" role="listitem"><a class="lovy-product-card" href="#"><span class="lovy-product-card__media"><span class="ph" style="position:absolute;inset:0">Sample 2</span></span><span class="lovy-product-card__body"><span class="lovy-product-card__info"><span class="lovy-product-card__title">Product Sample 2</span><span class="lovy-product-card__desc">Short description here.</span></span><span class="lovy-product-card__arrow"><svg class="i" width="22" height="22"><use href="#ic-arrow-right"/></svg></span></span></a></div>
+          <div class="lovy-products__item" role="listitem"><a class="lovy-product-card" href="#"><span class="lovy-product-card__media"><span class="ph" style="position:absolute;inset:0">Sample 3</span></span><span class="lovy-product-card__body"><span class="lovy-product-card__info"><span class="lovy-product-card__title">Product Sample 3</span><span class="lovy-product-card__desc">Short description here.</span></span><span class="lovy-product-card__arrow"><svg class="i" width="22" height="22"><use href="#ic-arrow-right"/></svg></span></span></a></div>
+          <div class="lovy-products__item" role="listitem"><a class="lovy-product-card" href="#"><span class="lovy-product-card__media"><span class="ph" style="position:absolute;inset:0">Sample 4</span></span><span class="lovy-product-card__body"><span class="lovy-product-card__info"><span class="lovy-product-card__title">Product Sample 4</span><span class="lovy-product-card__desc">Short description here.</span></span><span class="lovy-product-card__arrow"><svg class="i" width="22" height="22"><use href="#ic-arrow-right"/></svg></span></span></a></div>
+        </div>
+        <div class="lovy-carousel__footer">
+          <div class="lovy-carousel__progress" aria-hidden="true"><span class="lovy-carousel__progress-bar" data-lovy-carousel-bar></span></div>
+          <div class="lovy-carousel__nav">
+            <button class="lovy-carousel__btn" type="button" data-lovy-carousel-prev aria-label="Previous products"><svg class="i" width="18" height="18"><use href="#ic-chevron-left"/></svg></button>
+            <button class="lovy-carousel__btn" type="button" data-lovy-carousel-next aria-label="Next products"><svg class="i" width="18" height="18"><use href="#ic-chevron-right"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. About -->
+  <section class="lovy-section lovy-about" style="--lovy-pt:48px;--lovy-pb:48px">
+    <div class="lovy-container">
+      <div class="lovy-about__card">
+        <div class="lovy-about__content">
+          <p class="lovy-eyebrow">ABOUT OUR PRODUCT</p>
+          <h2 class="lovy-heading">Feel Confident. Every Day.</h2>
+          <p class="lovy-text lovy-about__text">UroControl helps restore healthy bladder function by nourishing estrogen-sensitive tissues and strengthening the body's natural support system to address the root cause of leaks, urgency, and nighttime bladder discomfort.</p>
+          <ul class="lovy-about__features">
+            <li class="lovy-about__feature"><span class="lovy-about__feature-icon"><svg class="i" width="20" height="20"><use href="#ic-droplet"/></svg></span><span class="lovy-about__feature-text">Supports Leaks &amp; Urgency</span></li>
+            <li class="lovy-about__feature"><span class="lovy-about__feature-icon"><svg class="i" width="20" height="20"><use href="#ic-shield"/></svg></span><span class="lovy-about__feature-text">No More Bathroom Mapping</span></li>
+            <li class="lovy-about__feature"><span class="lovy-about__feature-icon"><svg class="i" width="20" height="20"><use href="#ic-moon"/></svg></span><span class="lovy-about__feature-text">Supports Restful Sleep</span></li>
+            <li class="lovy-about__feature"><span class="lovy-about__feature-icon"><svg class="i" width="20" height="20"><use href="#ic-leaf"/></svg></span><span class="lovy-about__feature-text">Gentle, Natural Formula</span></li>
+          </ul>
+          <div class="lovy-about__cta"><a href="#" class="lovy-btn lovy-btn--primary">Shop Now</a></div>
+        </div>
+        <div class="lovy-about__media"><div class="ph lovy-about__img">Product Image</div><div class="ph lovy-about__badge" style="background:var(--lovy-gold);color:#fff">90 DAY</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Marquee -->
+  <div class="lovy-marquee" role="marquee" aria-label="Store highlights">
+    <div class="lovy-marquee__track">
+      <div class="lovy-marquee__group">
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-tag"/></svg><span>Up To 62% Off</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-truck"/></svg><span>Free Shipping</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-clock"/></svg><span>Sale Ends Today</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-tag"/></svg><span>Up To 62% Off</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-truck"/></svg><span>Free Shipping</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-clock"/></svg><span>Sale Ends Today</span></span>
+      </div>
+      <div class="lovy-marquee__group" aria-hidden="true">
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-tag"/></svg><span>Up To 62% Off</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-truck"/></svg><span>Free Shipping</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-clock"/></svg><span>Sale Ends Today</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-tag"/></svg><span>Up To 62% Off</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-truck"/></svg><span>Free Shipping</span></span>
+        <span class="lovy-marquee__item"><svg class="i" width="15" height="15"><use href="#ic-clock"/></svg><span>Sale Ends Today</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Benefits tabs -->
+  <section class="lovy-section lovy-bt" style="--lovy-pt:64px;--lovy-pb:64px">
+    <div class="lovy-container">
+      <div class="lovy-section-header lovy-section-header--center"><h2 class="lovy-heading">Shop Best Products</h2></div>
+      <div class="lovy-bt__tabs" data-lovy-tabs>
+        <div class="lovy-bt__list" role="tablist" aria-label="Shop Best Products">
+          <button class="lovy-bt__tab" type="button" role="tab" id="pv-tab-1" aria-controls="pv-panel-1" aria-selected="true" tabindex="0" data-lovy-tab>UroControl</button>
+          <button class="lovy-bt__tab" type="button" role="tab" id="pv-tab-2" aria-controls="pv-panel-2" aria-selected="false" tabindex="-1" data-lovy-tab>Product Sample 2</button>
+          <button class="lovy-bt__tab" type="button" role="tab" id="pv-tab-3" aria-controls="pv-panel-3" aria-selected="false" tabindex="-1" data-lovy-tab>Product Sample 3</button>
+        </div>
+        <div class="lovy-bt__panel" role="tabpanel" id="pv-panel-1" aria-labelledby="pv-tab-1" data-lovy-tab-panel>
+          <div class="lovy-bt__grid">
+            <div class="lovy-bt__col lovy-bt__col--left">
+              <div class="lovy-bt__card"><h3 class="lovy-bt__card-title">Urinary Leakage</h3><p class="lovy-bt__card-text">Regain confidence with natural support that helps reduce occasional leaks.</p></div>
+              <div class="lovy-bt__card"><h3 class="lovy-bt__card-title">Urinary Urgency</h3><p class="lovy-bt__card-text">Help reduce sudden urges to urinate and support better bladder control.</p></div>
+            </div>
+            <div class="lovy-bt__media"><div class="ph lovy-bt__img">Bottle</div></div>
+            <div class="lovy-bt__col lovy-bt__col--right">
+              <div class="lovy-bt__card"><h3 class="lovy-bt__card-title">Urinary Frequency</h3><p class="lovy-bt__card-text">Help reduce frequent bathroom trips by supporting healthy bladder function.</p></div>
+              <div class="lovy-bt__card"><h3 class="lovy-bt__card-title">Recurrent UTIs</h3><p class="lovy-bt__card-text">Support a healthy urinary tract and help maintain long-term bladder wellness.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="lovy-bt__panel" role="tabpanel" id="pv-panel-2" aria-labelledby="pv-tab-2" data-lovy-tab-panel hidden>
+          <div class="lovy-bt__grid"><div class="lovy-bt__col"><div class="lovy-bt__card"><h3 class="lovy-bt__card-title">Sample 2 — Benefit</h3><p class="lovy-bt__card-text">Configure this tab's content in the theme editor.</p></div></div><div class="lovy-bt__media"><div class="ph lovy-bt__img">Bottle</div></div><div class="lovy-bt__col"><div class="lovy-bt__card"><h3 class="lovy-bt__card-title">Sample 2 — Benefit</h3><p class="lovy-bt__card-text">Configure this tab's content in the theme editor.</p></div></div></div>
+        </div>
+        <div class="lovy-bt__panel" role="tabpanel" id="pv-panel-3" aria-labelledby="pv-tab-3" data-lovy-tab-panel hidden>
+          <div class="lovy-bt__grid"><div class="lovy-bt__col"><div class="lovy-bt__card"><h3 class="lovy-bt__card-title">Sample 3 — Benefit</h3><p class="lovy-bt__card-text">Configure this tab's content in the theme editor.</p></div></div><div class="lovy-bt__media"><div class="ph lovy-bt__img">Bottle</div></div><div class="lovy-bt__col"><div class="lovy-bt__card"><h3 class="lovy-bt__card-title">Sample 3 — Benefit</h3><p class="lovy-bt__card-text">Configure this tab's content in the theme editor.</p></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Why choose -->
+  <section class="lovy-why">
+    <div class="lovy-why__grid">
+      <div class="lovy-why__collage">
+        <div class="lovy-why__strips">
+          <div class="lovy-why__strip"><div class="ph">Customer</div></div>
+          <div class="lovy-why__strip"><div class="ph">Customer</div></div>
+          <div class="lovy-why__strip"><div class="ph">Customer</div></div>
+        </div>
+        <div class="ph lovy-why__overlay">Bottle</div>
+      </div>
+      <div class="lovy-why__content">
+        <h2 class="lovy-heading">Why Thousands Choose UroControl Over the Other Brands</h2>
+        <p class="lovy-text lovy-why__text">UroControl works at the source of bladder issues by nourishing estrogen-sensitive tissues and rebalancing the natural support system that helps maintain healthy bladder control, reducing leaks, urgency, and nighttime discomfort.</p>
+        <ul class="lovy-why__list">
+          <li class="lovy-why__item"><span class="lovy-why__check"><svg class="i" width="20" height="20"><use href="#ic-check-square"/></svg></span><span>Reduces urinary leaks.</span></li>
+          <li class="lovy-why__item"><span class="lovy-why__check"><svg class="i" width="20" height="20"><use href="#ic-check-square"/></svg></span><span>Supports restful sleep.</span></li>
+          <li class="lovy-why__item"><span class="lovy-why__check"><svg class="i" width="20" height="20"><use href="#ic-check-square"/></svg></span><span>Drug-free &amp; natural.</span></li>
+          <li class="lovy-why__item"><span class="lovy-why__check"><svg class="i" width="20" height="20"><use href="#ic-check-square"/></svg></span><span>Reliable through the night.</span></li>
+          <li class="lovy-why__item"><span class="lovy-why__check"><svg class="i" width="20" height="20"><use href="#ic-check-square"/></svg></span><span>Better value over time.</span></li>
+        </ul>
+        <div class="lovy-why__cta"><a href="#" class="lovy-btn lovy-btn--primary">Shop Now</a></div>
+        <p class="lovy-guarantee"><svg class="i" width="15" height="15"><use href="#ic-check"/></svg><span>90-Day Risk-Free Guarantee</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Testimonials -->
+  <section class="lovy-section lovy-tst" style="--lovy-pt:32px;--lovy-pb:32px">
+    <div class="lovy-container">
+      <div class="lovy-tst__head">
+        <span class="lovy-rating lovy-tst__rating"><span class="lovy-rating__stars" aria-hidden="true"><svg class="i" width="16" height="16"><use href="#ic-star"/></svg><svg class="i" width="16" height="16"><use href="#ic-star"/></svg><svg class="i" width="16" height="16"><use href="#ic-star"/></svg><svg class="i" width="16" height="16"><use href="#ic-star"/></svg><svg class="i" width="16" height="16"><use href="#ic-star"/></svg></span><span class="lovy-rating__text">Rated <strong>4.8 Excellent</strong> from 15,000+ Customers</span></span>
+        <h2 class="lovy-heading lovy-tst__heading">Real Stories, Real Results</h2>
+      </div>
+      <div class="lovy-carousel lovy-tst__carousel" data-lovy-carousel>
+        <div class="lovy-carousel__track" data-lovy-carousel-track role="list">
+          <article class="lovy-tst__card" role="listitem"><div class="lovy-tst__stars"><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg></div><h3 class="lovy-tst__title">I Was Able to Hold It Until I Got Home</h3><p class="lovy-tst__body">I rarely post reviews online, but this stuff is awesome! Took about 6-7 weeks to notice a difference, so don't give up! Before, I would have leaks so bad that even with a huge pad on, I would end up having to change clothes and shower. Today, I was out running errands for almost 5 hours, and even though I had the urge to go, I was able to hold it until I got home. And I didn't have to run to the bathroom as soon as I walked through the door!!</p><div class="lovy-tst__meta"><span class="lovy-tst__name">Terry C.</span><span class="lovy-tst__tag">Verified Customer</span></div></article>
+          <article class="lovy-tst__card" role="listitem"><div class="lovy-tst__stars"><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg></div><h3 class="lovy-tst__title">No More Super Diaper</h3><p class="lovy-tst__body">God bless you! I went from filling a full 13-gallon bag of pull-ups and pads soaked in urine a day to one pad a day! Now I sit here not wearing any pad at all. I'm just wearing plain underwear for the first time in 30 years! And it feels good! And it looks better, too! No more super diapers! I feel like crying happy tears.</p><div class="lovy-tst__meta"><span class="lovy-tst__name">Sandy W.</span><span class="lovy-tst__tag">Verified Customer</span></div></article>
+          <article class="lovy-tst__card" role="listitem"><div class="lovy-tst__stars"><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg></div><h3 class="lovy-tst__title">Thank You for Giving Me My Life Back</h3><p class="lovy-tst__body">Just had my 70th birthday. I gave birth to 6 kids, and my Daddy died from bladder cancer. I was always anxious going on hikes or to the park with my grandkids, and I was up every hour at night. This seems to have been the missing piece. I only wear a pad on the rare occasion we are on a long car ride and I have been waking up only once during the night to use the restroom!</p><div class="lovy-tst__meta"><span class="lovy-tst__name">Susan M.</span><span class="lovy-tst__tag">Verified Customer</span></div></article>
+          <article class="lovy-tst__card" role="listitem"><div class="lovy-tst__stars"><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg></div><h3 class="lovy-tst__title">This Stuff Works</h3><p class="lovy-tst__body">Definite proof of this came when I reordered after the first batch. I didn't realize that delivery can take a while, so I ran out. I was okay for a week or so, but then noticed the old symptoms gradually returning. I am back on regular doses and doing fine. I have also reordered to ensure that I won't run out again! I am so pleased and have recommended it to friends. Thank you for a great product.</p><div class="lovy-tst__meta"><span class="lovy-tst__name">Page R.</span><span class="lovy-tst__tag">Verified Customer</span></div></article>
+          <article class="lovy-tst__card" role="listitem"><div class="lovy-tst__stars"><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg><svg class="i" width="15" height="15"><use href="#ic-star"/></svg></div><h3 class="lovy-tst__title">Now I'm Wearing the Lightest Pad</h3><p class="lovy-tst__body">I decided to try this product, and it's really made a difference! I have a chronic cough due to bronchiectasis, and I was wearing the heaviest incontinence pad available. Now I'm wearing the lightest! Really great results!</p><div class="lovy-tst__meta"><span class="lovy-tst__name">Malinda M.</span><span class="lovy-tst__tag">Verified Customer</span></div></article>
+        </div>
+        <div class="lovy-carousel__footer">
+          <div class="lovy-carousel__progress" aria-hidden="true"><span class="lovy-carousel__progress-bar" data-lovy-carousel-bar></span></div>
+          <div class="lovy-carousel__nav">
+            <button class="lovy-carousel__btn" type="button" data-lovy-carousel-prev aria-label="Previous reviews"><svg class="i" width="18" height="18"><use href="#ic-chevron-left"/></svg></button>
+            <button class="lovy-carousel__btn" type="button" data-lovy-carousel-next aria-label="Next reviews"><svg class="i" width="18" height="18"><use href="#ic-chevron-right"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. FAQ -->
+  <section class="lovy-section lovy-faq" style="--lovy-pt:72px;--lovy-pb:72px">
+    <div class="lovy-container lovy-faq__inner">
+      <div class="lovy-section-header lovy-section-header--center"><h2 class="lovy-heading">Frequently Asked Questions</h2></div>
+      <div class="lovy-faq__list">
+        <details class="lovy-faq__item" open><summary class="lovy-faq__q"><span class="lovy-faq__q-text">How do I use this product?</span><span class="lovy-faq__icon" aria-hidden="true"></span></summary><div class="lovy-faq__a"><p>Take the recommended daily serving with water. Consistency matters most — allow several weeks for the full benefit.</p></div></details>
+        <details class="lovy-faq__item"><summary class="lovy-faq__q"><span class="lovy-faq__q-text">What are the ingredients in this formula?</span><span class="lovy-faq__icon" aria-hidden="true"></span></summary><div class="lovy-faq__a"><p>A blend of clinically studied botanicals and nutrients. See the full label on the product page.</p></div></details>
+        <details class="lovy-faq__item"><summary class="lovy-faq__q"><span class="lovy-faq__q-text">Is this product vegan?</span><span class="lovy-faq__icon" aria-hidden="true"></span></summary><div class="lovy-faq__a"><p>Yes — the formula is plant-based and free from animal products.</p></div></details>
+        <details class="lovy-faq__item"><summary class="lovy-faq__q"><span class="lovy-faq__q-text">Where should I store this product?</span><span class="lovy-faq__icon" aria-hidden="true"></span></summary><div class="lovy-faq__a"><p>Store in a cool, dry place away from direct sunlight.</p></div></details>
+        <details class="lovy-faq__item"><summary class="lovy-faq__q"><span class="lovy-faq__q-text">Are there any side effects?</span><span class="lovy-faq__icon" aria-hidden="true"></span></summary><div class="lovy-faq__a"><p>Most people tolerate it well. Consult your physician if you are pregnant, nursing, or on medication.</p></div></details>
+        <details class="lovy-faq__item"><summary class="lovy-faq__q"><span class="lovy-faq__q-text">How long does the jar last?</span><span class="lovy-faq__icon" aria-hidden="true"></span></summary><div class="lovy-faq__a"><p>Each bottle is a one-month supply at the recommended serving.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Footer -->
+  <footer class="lovy-footer">
+    <div class="lovy-container">
+      <div class="lovy-footer__top">
+        <div class="lovy-footer__region">
+          <span class="lovy-footer__label">Country / Region</span>
+          <div class="lovy-footer__select">
+            <select aria-label="Country / Region"><option>United States | USD $</option><option>Canada | CAD $</option><option>United Kingdom | GBP £</option></select>
+            <span class="lovy-footer__select-caret" aria-hidden="true"><svg class="i" width="18" height="18"><use href="#ic-chevron-down"/></svg></span>
+          </div>
+        </div>
+        <ul class="lovy-footer__pay" aria-label="Accepted payment methods">
+          <li><span class="lovy-footer__pay-icon">AMEX</span></li>
+          <li><span class="lovy-footer__pay-icon">DINE</span></li>
+          <li><span class="lovy-footer__pay-icon">DISC</span></li>
+          <li><span class="lovy-footer__pay-icon">MAES</span></li>
+          <li><span class="lovy-footer__pay-icon">MC</span></li>
+          <li><span class="lovy-footer__pay-icon">VISA</span></li>
+        </ul>
+      </div>
+      <div class="lovy-footer__disclaimer"><p>© 2026, Lovy by Mngn Brands LLC, 407 Lincoln Road suite 8N-315, Miami Beach, FL, 33139, USA. For support please contact info@trylovy.com | These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</p></div>
+      <ul class="lovy-footer__links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Refund Policy</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Real theme JS (same files the sections load) -->
+  <script src="assets/lovy-countdown.js" defer></script>
+  <script src="assets/lovy-header.js" defer></script>
+  <script src="assets/lovy-carousel.js" defer></script>
+  <script src="assets/lovy-tabs.js" defer></script>
+
+  <!-- PREVIEW ONLY: clone marquee items until each group exceeds the viewport,
+       mirroring what the Liquid `repeat` loop does server-side. Not in the theme. -->
+  <script>
+    (function () {
+      document.querySelectorAll('.lovy-marquee').forEach(function (mq) {
+        var need = window.innerWidth * 1.2;
+        mq.querySelectorAll('.lovy-marquee__group').forEach(function (g) {
+          var base = Array.prototype.slice.call(g.children);
+          var guard = 0;
+          while (g.scrollWidth < need && guard < 40) {
+            base.forEach(function (n) { g.appendChild(n.cloneNode(true)); });
+            guard++;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

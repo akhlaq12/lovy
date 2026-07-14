@@ -1,0 +1,386 @@
+/* =====================================================================
+   LOVY — Base design system
+   ---------------------------------------------------------------------
+   Shared design tokens + reusable component styles used across every
+   LOVY section. Linked from each section via the `lovy-head` snippet;
+   the browser de-duplicates the identical URL so it downloads once.
+   Per-section layout lives in each section's own {% stylesheet %} block.
+
+   Everything is namespaced under `lovy-` so it never leaks into the rest
+   of the theme. Colors, fonts, radii and spacing are driven by CSS
+   variables so merchant color settings can override them per section.
+   ===================================================================== */
+
+/* Plus Jakarta Sans is loaded via the `lovy-head` snippet using
+   <link rel="preconnect"> + a stylesheet <link> (not a render-blocking
+   CSS @import). A merchant can self-host for a perfect Lighthouse score. */
+
+:root {
+  /* Brand palette (overridable per section via inline custom props) */
+  --lovy-indigo: #2b2a80;        /* buttons, bars, headings */
+  --lovy-indigo-dark: #1b1c55;   /* footer gradient end */
+  --lovy-indigo-hover: #232170;  /* button hover */
+  --lovy-hero-from: #a7cbf2;      /* hero gradient (light) */
+  --lovy-hero-to: #7fb0e8;        /* hero gradient (deep) */
+  --lovy-gold: #c6a24e;           /* logo mark, seal (brand gold) */
+  --lovy-star: #2b2a80;           /* rating stars (navy, per design) */
+  --lovy-ink: #23264f;            /* dark heading text */
+  --lovy-body: #4b4b4b;           /* paragraph gray */
+  --lovy-muted: #5f6172;          /* eyebrow / meta text (AA 4.5:1 on white + surface) */
+  --lovy-hero-body: #33365c;      /* hero paragraph ink */
+  --lovy-surface: #f4f5f6;        /* light section / card bg */
+  --lovy-white: #ffffff;
+  --lovy-border: #e6e7eb;         /* card borders / dividers */
+
+  /* Typography */
+  --lovy-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Radii */
+  --lovy-radius-sm: 6px;   /* buttons, tabs */
+  --lovy-radius-md: 12px;  /* small cards */
+  --lovy-radius-lg: 20px;  /* large cards / image tiles */
+  --lovy-radius-pill: 999px;
+
+  /* Shadows (soft, low-spread to match the design) */
+  --lovy-shadow-sm: 0 1px 3px rgba(35, 38, 79, 0.06);
+  --lovy-shadow-md: 0 8px 24px rgba(35, 38, 79, 0.08);
+
+  /* Layout */
+  --lovy-container: 1200px;
+  --lovy-gutter: 20px;
+}
+
+/* ---------------------------------------------------------------------
+   Layout helpers
+   ------------------------------------------------------------------- */
+.lovy-container {
+  width: 100%;
+  max-width: var(--lovy-container);
+  margin-inline: auto;
+  padding-inline: var(--lovy-gutter);
+}
+
+/* Vertical rhythm for full sections — merchant padding overrides these
+   via --lovy-pt / --lovy-pb inline custom properties. */
+.lovy-section {
+  padding-top: var(--lovy-pt, 72px);
+  padding-bottom: var(--lovy-pb, 72px);
+}
+
+/* Plus Jakarta Sans across every LOVY section. The host theme's <body>
+   font may differ, so we set it on each section root and it inherits down. */
+.lovy-section,
+.lovy-hero,
+.lovy-why,
+.lovy-announce,
+.lovy-header,
+.lovy-marquee,
+.lovy-footer {
+  font-family: var(--lovy-font);
+}
+
+/* ---------------------------------------------------------------------
+   Typography components
+   ------------------------------------------------------------------- */
+.lovy-eyebrow {
+  margin: 0 0 12px;
+  font-size: 0.8125rem;   /* 13px */
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lovy-muted);
+}
+
+.lovy-heading {
+  margin: 0;
+  font-family: var(--lovy-font);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--lovy-ink);
+  /* Fluid heading: scales smoothly 390px -> 1440px */
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+}
+
+.lovy-heading--lg {
+  font-size: clamp(2.125rem, 1.1rem + 4vw, 3.5rem);
+}
+
+.lovy-text {
+  margin: 0;
+  color: var(--lovy-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Eyebrow + heading block */
+.lovy-section-header { margin-bottom: 40px; }
+.lovy-section-header--center { text-align: center; }
+.lovy-section-header--center .lovy-eyebrow,
+.lovy-section-header--center .lovy-heading { margin-inline: auto; }
+
+/* Placeholder art (onboarding, before merchant picks images/products) */
+.lovy-product-card__placeholder,
+.lovy-placeholder {
+  width: 100%;
+  height: 100%;
+  background: var(--lovy-surface);
+  fill: rgba(35, 38, 79, 0.14);
+}
+
+/* ---------------------------------------------------------------------
+   Buttons
+   ------------------------------------------------------------------- */
+.lovy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 30px;
+  border: 2px solid transparent;
+  border-radius: var(--lovy-radius-sm);
+  font-family: var(--lovy-font);
+  font-size: 0.9375rem;   /* 15px */
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease,
+    transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lovy-btn--primary {
+  background-color: var(--lovy-indigo);
+  color: var(--lovy-white);
+}
+.lovy-btn--primary:hover {
+  background-color: var(--lovy-indigo-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--lovy-shadow-md);
+}
+
+.lovy-btn--outline {
+  background-color: transparent;
+  color: var(--lovy-indigo);
+  border-color: var(--lovy-indigo);
+}
+.lovy-btn--outline:hover {
+  background-color: var(--lovy-indigo);
+  color: var(--lovy-white);
+}
+
+.lovy-btn:focus-visible {
+  outline: 3px solid var(--lovy-hero-to);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   Rating badge (stars + "Rated 4.8 Excellent from 15,000+ Customers")
+   ------------------------------------------------------------------- */
+.lovy-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--lovy-ink);
+}
+.lovy-rating__stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--lovy-star);
+}
+.lovy-rating__stars svg { width: 16px; height: 16px; display: block; }
+.lovy-rating strong { font-weight: 700; }
+/* inline_richtext may still wrap content — keep it flush */
+.lovy-rating__text p { margin: 0; }
+
+/* ---------------------------------------------------------------------
+   Guarantee line ("✓ 90-Day Risk-Free Guarantee")
+   ------------------------------------------------------------------- */
+.lovy-guarantee {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--lovy-ink);
+}
+.lovy-guarantee svg { width: 15px; height: 15px; color: var(--lovy-indigo); }
+
+/* ---------------------------------------------------------------------
+   Product card (Shop Our Products + reused by tabs)
+   ------------------------------------------------------------------- */
+.lovy-product-card {
+  display: flex;
+  flex-direction: column;
+}
+.lovy-product-card__media {
+  position: relative;
+  display: block;
+  border-radius: var(--lovy-radius-lg);
+  overflow: hidden;
+  background: var(--lovy-surface);
+  aspect-ratio: 1 / 1;
+}
+.lovy-product-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8%;
+  transition: transform 0.3s ease;
+}
+.lovy-product-card:hover .lovy-product-card__media img { transform: scale(1.04); }
+.lovy-product-card__body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 4px 0;
+}
+.lovy-product-card__info { display: flex; flex-direction: column; min-width: 0; }
+.lovy-product-card__title {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--lovy-ink);
+}
+.lovy-product-card__desc {
+  display: block;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--lovy-muted);
+}
+.lovy-product-card__price {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--lovy-indigo);
+}
+.lovy-product-card__arrow {
+  flex: none;
+  color: var(--lovy-ink);
+  transition: transform 0.2s ease;
+}
+.lovy-product-card:hover .lovy-product-card__arrow { transform: translateX(4px); }
+.lovy-product-card__arrow svg { width: 22px; height: 22px; display: block; }
+
+/* ---------------------------------------------------------------------
+   Carousel shared UI (product + testimonials)
+   Track uses native scroll-snap; JS only wires the arrows + progress bar.
+   ------------------------------------------------------------------- */
+.lovy-carousel { position: relative; }
+.lovy-carousel__track {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;               /* Firefox */
+  padding-bottom: 4px;
+}
+.lovy-carousel__track::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+.lovy-carousel__track > * { scroll-snap-align: start; }
+
+.lovy-carousel__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 28px;
+}
+.lovy-carousel__progress {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  background: var(--lovy-border);
+  border-radius: var(--lovy-radius-pill);
+  overflow: hidden;
+}
+.lovy-carousel__progress-bar {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 30%;
+  background: var(--lovy-ink);
+  border-radius: var(--lovy-radius-pill);
+  transition: left 0.25s ease, width 0.25s ease;
+}
+.lovy-carousel__nav {
+  display: inline-flex;
+  gap: 10px;
+  flex: none;
+}
+.lovy-carousel__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--lovy-radius-sm);
+  background: var(--lovy-indigo);
+  color: var(--lovy-white);
+  cursor: pointer;
+  transition: background-color 0.18s ease, opacity 0.18s ease;
+}
+.lovy-carousel__btn:hover { background: var(--lovy-indigo-hover); }
+.lovy-carousel__btn:disabled { opacity: 0.35; cursor: default; }
+.lovy-carousel__btn svg { width: 18px; height: 18px; }
+
+/* ---------------------------------------------------------------------
+   Marquee (scrolling trust ticker) — pure CSS animation, no JS
+   ------------------------------------------------------------------- */
+.lovy-marquee {
+  overflow: hidden;
+  background: var(--lovy-mq-bg, var(--lovy-indigo));
+  color: var(--lovy-mq-fg, var(--lovy-white));
+}
+.lovy-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: lovy-marquee-scroll var(--lovy-mq-speed, 90s) linear infinite;
+}
+.lovy-marquee:hover .lovy-marquee__track { animation-play-state: paused; }
+.lovy-marquee__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.lovy-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 34px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.lovy-marquee__item svg { width: 15px; height: 15px; flex: none; opacity: 0.9; }
+
+@keyframes lovy-marquee-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); } /* two identical groups => seamless */
+}
+
+/* Respect reduced-motion for marquee + carousel smoothing */
+@media (prefers-reduced-motion: reduce) {
+  .lovy-marquee__track { animation: none; }
+  .lovy-carousel__track { scroll-behavior: auto; }
+}
+
+/* ---------------------------------------------------------------------
+   Screen-reader only utility
+   ------------------------------------------------------------------- */
+.lovy-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}

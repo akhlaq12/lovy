@@ -1,0 +1,133 @@
+{%- comment -%}
+  LOVY — Real Stories, Real Results
+  Centered rating + heading, then a scroll-snap carousel of review cards.
+  Each review is a block. Reuses the shared carousel JS/UI.
+{%- endcomment -%}
+
+{%- render 'lovy-head' -%}
+
+{%- liquid
+  assign s = section.settings
+-%}
+
+<section
+  class="lovy-section lovy-tst"
+  style="
+    --lovy-tst-bg: {{ s.bg_color }};
+    --lovy-pt: {{ s.padding_top }}px;
+    --lovy-pb: {{ s.padding_bottom }}px;
+  "
+>
+  <div class="lovy-container">
+    <div class="lovy-tst__head">
+      {%- if s.rating_text != blank -%}
+        <div class="lovy-tst__rating">{% render 'lovy-rating-badge', rating: s.rating, text: s.rating_text %}</div>
+      {%- endif -%}
+      {%- if s.heading != blank -%}<h2 class="lovy-heading lovy-tst__heading">{{ s.heading }}</h2>{%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="lovy-carousel lovy-tst__carousel" data-lovy-carousel>
+        <div class="lovy-carousel__track" data-lovy-carousel-track role="list">
+          {%- for block in section.blocks -%}
+            {%- assign stars = block.settings.stars | default: 5 -%}
+            <article class="lovy-tst__card" role="listitem" {{ block.shopify_attributes }}>
+              <div class="lovy-tst__stars" role="img" aria-label="{{ stars }} out of 5 stars">
+                {%- for i in (1..stars) -%}{% render 'lovy-icon', name: 'star', size: 15 %}{%- endfor -%}
+              </div>
+              {%- if block.settings.title != blank -%}<h3 class="lovy-tst__title">{{ block.settings.title }}</h3>{%- endif -%}
+              {%- if block.settings.body != blank -%}<p class="lovy-tst__body">{{ block.settings.body }}</p>{%- endif -%}
+              <div class="lovy-tst__meta">
+                {%- if block.settings.name != blank -%}<span class="lovy-tst__name">{{ block.settings.name }}</span>{%- endif -%}
+                {%- if block.settings.tag != blank -%}<span class="lovy-tst__tag">{{ block.settings.tag }}</span>{%- endif -%}
+              </div>
+            </article>
+          {%- endfor -%}
+        </div>
+
+        <div class="lovy-carousel__footer">
+          <div class="lovy-carousel__progress" aria-hidden="true"><span class="lovy-carousel__progress-bar" data-lovy-carousel-bar></span></div>
+          <div class="lovy-carousel__nav">
+            <button class="lovy-carousel__btn" type="button" data-lovy-carousel-prev aria-label="Previous reviews">{% render 'lovy-icon', name: 'chevron-left' %}</button>
+            <button class="lovy-carousel__btn" type="button" data-lovy-carousel-next aria-label="Next reviews">{% render 'lovy-icon', name: 'chevron-right' %}</button>
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script src="{{ 'lovy-carousel.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .lovy-tst { background: var(--lovy-tst-bg, #fff); }
+  .lovy-tst__head { text-align: center; margin-bottom: 16px; }
+  .lovy-tst__rating { display: inline-flex; margin-bottom: 12px; }
+  .lovy-tst__heading { color: var(--lovy-indigo); }
+
+  /* 3 equal cards at a time on desktop (matches reference).
+     align-items:stretch => all cards share the tallest card's height (equal width + height).
+     padding-bottom keeps the (hidden) horizontal scrollbar off the cards' bottom border. */
+  .lovy-tst__carousel .lovy-carousel__track { grid-auto-columns: 84%; align-items: stretch; padding-bottom: 14px; }
+  @media (min-width: 600px)  { .lovy-tst__carousel .lovy-carousel__track { grid-auto-columns: 47%; } }
+  @media (min-width: 1000px) { .lovy-tst__carousel .lovy-carousel__track { grid-auto-columns: calc((100% - 48px) / 3); } }
+
+  .lovy-tst__card {
+    display: flex; flex-direction: column;
+    padding: 20px 22px;
+    background: #fff;
+    border: 1.5px solid var(--lovy-border);
+    border-radius: var(--lovy-radius-md);
+    box-shadow: var(--lovy-shadow-sm);
+  }
+  .lovy-tst__stars { display: inline-flex; gap: 2px; color: var(--lovy-star); margin-bottom: 8px; }
+  .lovy-tst__title { margin: 0 0 6px; font-size: 0.9375rem; font-weight: 700; color: var(--lovy-ink); }
+  .lovy-tst__body { margin: 0 0 12px; font-size: 0.8125rem; line-height: 1.55; font-style: italic; color: var(--lovy-body); }
+  .lovy-tst__meta { margin-top: 2px; display: flex; flex-direction: column; gap: 1px; }
+  .lovy-tst__name { font-size: 0.8125rem; font-weight: 700; color: var(--lovy-ink); }
+  .lovy-tst__tag { font-size: 0.6875rem; color: var(--lovy-muted); }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LOVY Testimonials",
+  "tag": "section",
+  "class": "lovy-tst-wrap",
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "range", "id": "rating", "label": "Star fill", "min": 0, "max": 5, "step": 0.5, "default": 4.5 },
+    { "type": "inline_richtext", "id": "rating_text", "label": "Rating text", "default": "Rated <strong>4.8 Excellent</strong> from 15,000+ Customers" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Real Stories, Real Results" },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ffffff" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 32 }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Review",
+      "settings": [
+        { "type": "range", "id": "stars", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "text", "id": "title", "label": "Title", "default": "This Stuff Works" },
+        { "type": "textarea", "id": "body", "label": "Review", "default": "I didn't realize how much this would help until I tried it. So glad I did — I recommend it to everyone." },
+        { "type": "text", "id": "name", "label": "Customer name", "default": "Happy Customer" },
+        { "type": "text", "id": "tag", "label": "Tag", "default": "Verified Customer" }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    {
+      "name": "LOVY Testimonials",
+      "blocks": [
+        { "type": "testimonial", "settings": { "title": "I Was Able to Hold It Until I Got Home", "body": "I rarely post reviews online, but this stuff is awesome! Took about 6-7 weeks to notice a difference, so don't give up! Before, I would have leaks so bad that even with a huge pad on, I would end up having to change clothes and shower. Today, I was out running errands for almost 5 hours, and even though I had the urge to go, I was able to hold it until I got home. And I didn't have to run to the bathroom as soon as I walked through the door!!", "name": "Terry C." } },
+        { "type": "testimonial", "settings": { "title": "No More Super Diaper", "body": "God bless you! I went from filling a full 13-gallon bag of pull-ups and pads soaked in urine a day to one pad a day! Now I sit here not wearing any pad at all. I'm just wearing plain underwear for the first time in 30 years! And it feels good! And it looks better, too! No more super diapers! I feel like crying happy tears.", "name": "Sandy W." } },
+        { "type": "testimonial", "settings": { "title": "Thank You for Giving Me My Life Back", "body": "Just had my 70th birthday. I gave birth to 6 kids, and my Daddy died from bladder cancer. I was always anxious going on hikes or to the park with my grandkids, and I was up every hour at night. This seems to have been the missing piece. I only wear a pad on the rare occasion we are on a long car ride and I have been waking up only once during the night to use the restroom!", "name": "Susan M." } },
+        { "type": "testimonial", "settings": { "title": "This Stuff Works", "body": "Definite proof of this came when I reordered after the first batch. I didn't realize that delivery can take a while, so I ran out. I was okay for a week or so, but then noticed the old symptoms gradually returning. I am back on regular doses and doing fine. I have also reordered to ensure that I won't run out again! I am so pleased and have recommended it to friends. Thank you for a great product.", "name": "Page R." } },
+        { "type": "testimonial", "settings": { "title": "Now I'm Wearing the Lightest Pad", "body": "I decided to try this product, and it's really made a difference! I have a chronic cough due to bronchiectasis, and I was wearing the heaviest incontinence pad available. Now I'm wearing the lightest! Really great results!", "name": "Malinda M." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

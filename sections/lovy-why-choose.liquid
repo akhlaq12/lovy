@@ -1,0 +1,165 @@
+{%- comment -%}
+  LOVY — Why Thousands Choose ...
+  Split section: customer image collage (with a product overlay) on one side,
+  heading + paragraph + checklist + CTA on the other. Checklist rows are blocks.
+{%- endcomment -%}
+
+{%- render 'lovy-head' -%}
+
+{%- liquid
+  assign s = section.settings
+  assign collage = ''
+  if s.image_1 != blank
+    assign collage = collage | append: '1'
+  endif
+  if s.image_2 != blank
+    assign collage = collage | append: '2'
+  endif
+  if s.image_3 != blank
+    assign collage = collage | append: '3'
+  endif
+-%}
+
+<section
+  class="lovy-why{% if s.media_side == 'right' %} lovy-why--flip{% endif %}"
+  style="--lovy-why-bg: {{ s.bg_color }};"
+>
+  <div class="lovy-why__grid">
+    <div class="lovy-why__collage">
+      {%- if collage != blank -%}
+        <div class="lovy-why__strips" data-count="{{ collage | size }}">
+          {%- for n in (1..3) -%}
+            {%- assign key = 'image_' | append: n -%}
+            {%- if s[key] != blank -%}
+              <div class="lovy-why__strip">
+                {{ s[key] | image_url: width: 500 | image_tag: loading: 'lazy', widths: '200,300,400,500', sizes: '(max-width: 900px) 33vw, 18vw', alt: '', class: 'lovy-why__strip-img' }}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <div class="lovy-why__strips" data-count="3">
+          {%- for n in (1..3) -%}<div class="lovy-why__strip">{{ 'lifestyle-1' | placeholder_svg_tag: 'lovy-why__strip-img lovy-placeholder' }}</div>{%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if s.overlay_image != blank -%}
+        <div class="lovy-why__overlay">
+          {{ s.overlay_image | image_url: width: 320 | image_tag: loading: 'lazy', widths: '160,240,320', sizes: '160px', alt: '', class: 'lovy-why__overlay-img' }}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="lovy-why__content">
+      {%- if s.heading != blank -%}<h2 class="lovy-heading">{{ s.heading }}</h2>{%- endif -%}
+      {%- if s.paragraph != blank -%}<div class="lovy-text lovy-why__text">{{ s.paragraph }}</div>{%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <ul class="lovy-why__list">
+          {%- for block in section.blocks -%}
+            <li class="lovy-why__item" {{ block.shopify_attributes }}>
+              <span class="lovy-why__check">{% render 'lovy-icon', name: 'check-square', size: 20 %}</span>
+              <span>{{ block.settings.text }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if s.button_label != blank -%}
+        <div class="lovy-why__cta">{% render 'lovy-button', label: s.button_label, url: s.button_url, style: 'primary' %}</div>
+      {%- endif -%}
+
+      {% render 'lovy-guarantee', text: s.guarantee %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .lovy-why { background: var(--lovy-why-bg, var(--lovy-surface)); }
+  .lovy-why__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  .lovy-why--flip .lovy-why__collage { order: 2; }
+  .lovy-why--flip .lovy-why__content { order: 1; }
+
+  .lovy-why__collage { position: relative; min-height: 360px; overflow: hidden; }
+  .lovy-why__strips { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
+  .lovy-why__strips[data-count="1"] { grid-template-columns: 1fr; }
+  .lovy-why__strips[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
+  .lovy-why__strip { position: relative; overflow: hidden; }
+  .lovy-why__strip-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lovy-why__overlay {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(110px, 22%, 190px);
+  }
+  .lovy-why__overlay-img { width: 100%; height: auto; filter: drop-shadow(0 10px 24px rgba(27,28,85,.25)); }
+
+  .lovy-why__content {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 18px;
+    padding: clamp(36px, 5vw, 72px) clamp(20px, 6vw, 80px);
+  }
+  .lovy-why__content .lovy-heading { color: var(--lovy-indigo); }
+  .lovy-why__text { max-width: 520px; }
+
+  .lovy-why__list { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .lovy-why__item { display: flex; align-items: center; gap: 10px; font-size: 0.9375rem; font-weight: 600; color: var(--lovy-ink); }
+  .lovy-why__check { flex: none; color: var(--lovy-indigo); display: inline-flex; }
+  .lovy-why__cta { margin-top: 6px; }
+
+  @media (max-width: 900px) {
+    .lovy-why__grid { grid-template-columns: 1fr; }
+    .lovy-why--flip .lovy-why__collage { order: 0; }
+    .lovy-why--flip .lovy-why__content { order: 0; }
+    .lovy-why__collage { min-height: 300px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LOVY Why Choose",
+  "tag": "section",
+  "class": "lovy-why-wrap",
+  "settings": [
+    { "type": "header", "content": "Collage images" },
+    { "type": "image_picker", "id": "image_1", "label": "Image 1" },
+    { "type": "image_picker", "id": "image_2", "label": "Image 2" },
+    { "type": "image_picker", "id": "image_3", "label": "Image 3" },
+    { "type": "image_picker", "id": "overlay_image", "label": "Product overlay (center)" },
+    { "type": "select", "id": "media_side", "label": "Collage side", "default": "left", "options": [ { "value": "left", "label": "Left" }, { "value": "right", "label": "Right" } ] },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Why Thousands Choose UroControl Over the Other Brands" },
+    { "type": "richtext", "id": "paragraph", "label": "Paragraph", "default": "<p>UroControl works at the source of bladder issues by nourishing estrogen-sensitive tissues and rebalancing the natural support system that helps maintain healthy bladder control, reducing leaks, urgency, and nighttime discomfort.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button text", "default": "Shop Now" },
+    { "type": "url", "id": "button_url", "label": "Button link" },
+    { "type": "text", "id": "guarantee", "label": "Guarantee line", "default": "90-Day Risk-Free Guarantee" },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "bg_color", "label": "Content background", "default": "#f4f5f6" }
+  ],
+  "blocks": [
+    {
+      "type": "checklist_item",
+      "name": "Checklist item",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Drug-free & natural." }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "LOVY Why Choose",
+      "blocks": [
+        { "type": "checklist_item", "settings": { "text": "Reduces urinary leaks." } },
+        { "type": "checklist_item", "settings": { "text": "Supports restful sleep." } },
+        { "type": "checklist_item", "settings": { "text": "Drug-free & natural." } },
+        { "type": "checklist_item", "settings": { "text": "Reliable through the night." } },
+        { "type": "checklist_item", "settings": { "text": "Better value over time." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

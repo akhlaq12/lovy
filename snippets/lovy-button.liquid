@@ -1,0 +1,16 @@
+{%- comment -%}
+  LOVY button.
+  Usage: {% render 'lovy-button', label: 'Shop Now', url: '/collections/all', style: 'primary' %}
+  Params:
+    label  - button text (required; renders nothing if blank)
+    url    - destination (defaults to '#')
+    style  - 'primary' (default) | 'outline'
+    classes- extra class names (optional)
+{%- endcomment -%}
+{%- liquid
+  assign btn_style = style | default: 'primary'
+  assign btn_url = url | default: '#'
+-%}
+{%- if label != blank -%}
+  <a href="{{ btn_url }}" class="lovy-btn lovy-btn--{{ btn_style }}{% if classes != blank %} {{ classes }}{% endif %}">{{ label }}</a>
+{%- endif -%}

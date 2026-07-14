@@ -1,0 +1,7 @@
+{%- comment -%}
+  LOVY guarantee line — "✓ 90-Day Risk-Free Guarantee".
+  Usage: {% render 'lovy-guarantee', text: section.settings.guarantee %}
+{%- endcomment -%}
+{%- if text != blank -%}
+  <p class="lovy-guarantee">{% render 'lovy-icon', name: 'check', size: 15 %}<span>{{ text }}</span></p>
+{%- endif -%}

@@ -1,0 +1,186 @@
+{%- comment -%}
+  LOVY — Hero
+  Blue-gradient banner: rating + H1 + paragraph + CTA + guarantee on the
+  left, lifestyle/product image bleeding to the right edge on desktop.
+  Image is eager + high priority (above the fold) with width/height to
+  avoid layout shift.
+{%- endcomment -%}
+
+{%- render 'lovy-head' -%}
+
+{%- liquid
+  assign s = section.settings
+-%}
+
+<section
+  class="lovy-hero"
+  style="
+    --lovy-hero-from: {{ s.gradient_from }};
+    --lovy-hero-to: {{ s.gradient_to }};
+    --lovy-pt: {{ s.padding_top }}px;
+    --lovy-pb: {{ s.padding_bottom }}px;
+  "
+>
+  {%- if s.bg_image != blank -%}
+    <div class="lovy-hero__bg">
+      {{ s.bg_image | image_url: width: 2200 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '800,1200,1600,2000,2200', alt: '' }}
+    </div>
+  {%- endif -%}
+
+  <div class="lovy-hero__inner lovy-container">
+    <div class="lovy-hero__content">
+      {%- if s.rating_text != blank -%}
+        <div class="lovy-hero__rating">
+          {% render 'lovy-rating-badge', rating: s.rating, text: s.rating_text %}
+        </div>
+      {%- endif -%}
+
+      {%- if s.heading != blank -%}
+        <h1 class="lovy-heading lovy-heading--lg lovy-hero__title">{{ s.heading }}</h1>
+      {%- endif -%}
+
+      {%- if s.paragraph != blank -%}
+        <div class="lovy-text lovy-hero__text">{{ s.paragraph }}</div>
+      {%- endif -%}
+
+      {%- if s.button_label != blank -%}
+        <div class="lovy-hero__cta">
+          {% render 'lovy-button', label: s.button_label, url: s.button_url, style: 'primary' %}
+        </div>
+      {%- endif -%}
+
+      {% render 'lovy-guarantee', text: s.guarantee %}
+    </div>
+
+    <div class="lovy-hero__media">
+      {%- assign hero_alt = s.image.alt | default: s.heading | default: 'Woman taking LOVY UroControl supplement' -%}
+      {%- if s.image != blank -%}
+        {{
+          s.image
+          | image_url: width: 1200
+          | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '480,640,800,1000,1200',
+              sizes: '(max-width: 900px) 92vw, 52vw',
+              alt: hero_alt,
+              class: 'lovy-hero__img'
+        }}
+      {%- else -%}
+        {%- comment -%} Bundled default (assets/lovy-hero.png). Upload via the Image setting to override with a CDN/responsive image. {%- endcomment -%}
+        {{
+          'lovy-hero.png'
+          | asset_url
+          | image_tag:
+              width: 1148,
+              height: 888,
+              loading: 'eager',
+              fetchpriority: 'high',
+              alt: hero_alt,
+              class: 'lovy-hero__img'
+        }}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .lovy-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(115deg, var(--lovy-hero-from) 0%, var(--lovy-hero-to) 100%);
+    isolation: isolate;
+  }
+  .lovy-hero__bg { position: absolute; inset: 0; z-index: -1; }
+  .lovy-hero__bg img { width: 100%; height: 100%; object-fit: cover; }
+
+  .lovy-hero__inner {
+    position: static;   /* let the media position against the full-bleed section */
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+    gap: 24px;
+    padding-top: var(--lovy-pt, 40px);
+    padding-bottom: var(--lovy-pb, 40px);
+    min-height: 620px;
+  }
+  .lovy-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    max-width: 520px;
+    padding-block: 24px;
+  }
+  .lovy-hero__rating { color: var(--lovy-ink); }
+  .lovy-hero__title { color: var(--lovy-indigo); }
+  .lovy-hero__text { max-width: 440px; color: var(--lovy-hero-body); }
+  .lovy-hero__cta { margin-top: 4px; }
+
+  /* Full-height model, right-anchored against the section, bleeding to the
+     right + bottom viewport edges (section has overflow:hidden to clip). */
+  .lovy-hero__media {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: 62%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+  .lovy-hero__img {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    object-position: bottom right;
+  }
+
+  @media (max-width: 900px) {
+    .lovy-hero__inner { grid-template-columns: 1fr; min-height: 0; gap: 8px; }
+    .lovy-hero__content { max-width: none; align-items: flex-start; }
+    .lovy-hero__media {
+      position: static;
+      inset: auto;
+      width: auto;
+      margin: 8px -20px -1px;   /* bleed to container edges */
+      justify-content: center;
+    }
+    .lovy-hero__img { height: auto; width: 100%; max-width: 480px; object-position: bottom center; }
+  }
+
+  @media (max-width: 430px) {
+    .lovy-hero__img { max-width: 380px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LOVY Hero",
+  "tag": "section",
+  "class": "lovy-hero-section",
+  "settings": [
+    { "type": "header", "content": "Rating" },
+    { "type": "range", "id": "rating", "label": "Star fill", "min": 0, "max": 5, "step": 0.5, "default": 4.5 },
+    { "type": "inline_richtext", "id": "rating_text", "label": "Rating text", "default": "Rated <strong>4.8 Excellent</strong> from 15,000+ Customers" },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "heading", "label": "Heading (H1)", "default": "The Surprising Root Cause of Leaks, Urgency, and Sleepless Nights" },
+    { "type": "richtext", "id": "paragraph", "label": "Paragraph", "default": "<p>UroControl restores healthy bladder function by nourishing estrogen-sensitive tissues and rebalancing the natural support system — the root cause of leaks, urgency, and nighttime discomfort.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button text", "default": "Shop Now" },
+    { "type": "url", "id": "button_url", "label": "Button link" },
+    { "type": "text", "id": "guarantee", "label": "Guarantee line", "default": "90-Day Risk-Free Guarantee" },
+    { "type": "header", "content": "Images" },
+    { "type": "image_picker", "id": "image", "label": "Foreground image (model + product)", "info": "Leave empty to use the bundled assets/lovy-hero.png. Uploading here gives a faster CDN/responsive image." },
+    { "type": "image_picker", "id": "bg_image", "label": "Background image (optional)", "info": "Overrides the gradient." },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "gradient_from", "label": "Gradient start", "default": "#a7cbf2" },
+    { "type": "color", "id": "gradient_to", "label": "Gradient end", "default": "#7fb0e8" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "presets": [{ "name": "LOVY Hero" }]
+}
+{% endschema %}

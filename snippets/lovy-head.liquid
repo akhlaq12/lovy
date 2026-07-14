@@ -1,0 +1,14 @@
+{%- comment -%}
+  LOVY — shared head assets.
+  Renders the Plus Jakarta Sans font (with preconnect, non-render-blocking)
+  and the base design-system stylesheet. Rendered once per section; the
+  browser de-duplicates the identical URLs so each downloads a single time.
+
+  Tip: for the leanest possible HTML you can instead add a single
+  `{% render 'lovy-head' %}` to your theme's <head> (layout/theme.liquid)
+  and delete the per-section render calls.
+{%- endcomment -%}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="all">
+{{ 'lovy-base.css' | asset_url | stylesheet_tag }}

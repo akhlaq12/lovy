@@ -1,0 +1,42 @@
+{%- comment -%}
+  LOVY product card — image tile + title + short description + arrow.
+  Used by the "Shop Our Products" carousel (and reusable elsewhere).
+  Usage: {% render 'lovy-product-card', product: product, show_price: true %}
+  Params:
+    product    - a Shopify product object (required)
+    show_price - show the price line (default false)
+    desc       - optional description override
+{%- endcomment -%}
+{%- if product != blank and product != empty -%}
+  <a class="lovy-product-card" href="{{ product.url }}">
+    <span class="lovy-product-card__media">
+      {%- if product.featured_image -%}
+        {%- assign card_alt = product.featured_image.alt | default: product.title -%}
+        {{
+          product.featured_image
+          | image_url: width: 640
+          | image_tag:
+              loading: 'lazy',
+              widths: '260,360,480,640',
+              sizes: '(max-width: 767px) 72vw, 360px',
+              alt: card_alt
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'lovy-product-card__placeholder' }}
+      {%- endif -%}
+    </span>
+    <span class="lovy-product-card__body">
+      <span class="lovy-product-card__info">
+        <span class="lovy-product-card__title">{{ product.title }}</span>
+        {%- assign card_desc = desc | default: product.description -%}
+        {%- if card_desc != blank -%}
+          <span class="lovy-product-card__desc">{{ card_desc | strip_html | truncatewords: 10 }}</span>
+        {%- endif -%}
+        {%- if show_price -%}
+          <span class="lovy-product-card__price">{{ product.price | money }}</span>
+        {%- endif -%}
+      </span>
+      <span class="lovy-product-card__arrow">{% render 'lovy-icon', name: 'arrow-right' %}</span>
+    </span>
+  </a>
+{%- endif -%}

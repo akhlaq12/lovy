@@ -1,0 +1,202 @@
+{%- comment -%}
+  LOVY — Header
+  White bar with a centered wordmark. On mobile: hamburger + logo + icons,
+  with an off-canvas menu drawer. Desktop matches the design (clean, centered
+  logo); icons/menu are optional and merchant-controlled.
+{%- endcomment -%}
+
+{%- render 'lovy-head' -%}
+
+{%- liquid
+  assign s = section.settings
+-%}
+
+{%- comment -%} Sticky must apply to the section wrapper, not an inner element {%- endcomment -%}
+{%- if s.sticky -%}
+  <style>#shopify-section-{{ section.id }}{ position: sticky; top: 0; z-index: 50; }</style>
+{%- endif -%}
+
+<header
+  class="lovy-header{% if s.show_icons_desktop %} lovy-header--icons-desktop{% endif %}"
+  data-lovy-header
+  style="--lovy-header-bg: {{ s.bg_color }}; --lovy-header-fg: {{ s.text_color }}; --lovy-logo-w: {{ s.logo_width | default: 120 }}px;"
+>
+  <div class="lovy-header__inner lovy-container">
+    {%- comment -%} Left: hamburger (mobile only) {%- endcomment -%}
+    <div class="lovy-header__left">
+      {%- if s.menu != blank -%}
+        <button class="lovy-header__icon lovy-header__burger" type="button" data-lovy-drawer-open aria-expanded="false" aria-label="Open menu">
+          {% render 'lovy-icon', name: 'menu', size: 24 %}
+        </button>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Center: logo {%- endcomment -%}
+    <a class="lovy-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} home">
+      {%- if s.logo != blank -%}
+        {{
+          s.logo
+          | image_url: width: 300
+          | image_tag:
+              loading: 'eager',
+              widths: '120,180,240,300',
+              sizes: '240px',
+              alt: shop.name,
+              class: 'lovy-header__logo-img'
+        }}
+      {%- else -%}
+        <span class="lovy-header__wordmark">{{ s.logo_text | default: 'LOVY' }}</span>
+      {%- endif -%}
+    </a>
+
+    {%- comment -%} Right: utility icons {%- endcomment -%}
+    <div class="lovy-header__right">
+      {%- if s.show_search -%}
+        <a class="lovy-header__icon" href="{{ routes.search_url }}" aria-label="Search">{% render 'lovy-icon', name: 'search', size: 22 %}</a>
+      {%- endif -%}
+      {%- if s.show_cart -%}
+        <a class="lovy-header__icon lovy-header__cart" href="{{ routes.cart_url }}" aria-label="Cart, {{ cart.item_count }} items">
+          {% render 'lovy-icon', name: 'cart', size: 22 %}
+          {%- if cart.item_count > 0 -%}<span class="lovy-header__cart-count">{{ cart.item_count }}</span>{%- endif -%}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment -%} Mobile drawer {%- endcomment -%}
+  {%- if s.menu != blank -%}
+    <div class="lovy-header__overlay" data-lovy-drawer-overlay></div>
+    <nav class="lovy-header__drawer" data-lovy-drawer aria-label="Main menu">
+      <div class="lovy-header__drawer-top">
+        <span class="lovy-header__wordmark lovy-header__wordmark--sm">{{ s.logo_text | default: 'LOVY' }}</span>
+        <button class="lovy-header__icon" type="button" data-lovy-drawer-close aria-label="Close menu">
+          {% render 'lovy-icon', name: 'close', size: 24 %}
+        </button>
+      </div>
+      <ul class="lovy-header__menu">
+        {%- for link in s.menu.links -%}
+          <li><a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+  {%- endif -%}
+</header>
+
+<script src="{{ 'lovy-header.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .lovy-header {
+    background: var(--lovy-header-bg, #fff);
+    color: var(--lovy-header-fg, var(--lovy-ink));
+    border-bottom: 1px solid var(--lovy-border);
+  }
+  .lovy-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    min-height: 64px;
+    gap: 12px;
+  }
+  .lovy-header__left { justify-self: start; }
+  .lovy-header__right { justify-self: end; display: inline-flex; align-items: center; gap: 6px; }
+
+  .lovy-header__logo { justify-self: center; display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
+  .lovy-header__logo-img { width: var(--lovy-logo-w, 120px); height: auto; display: block; }
+  .lovy-header__wordmark {
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    color: var(--lovy-indigo);
+    padding-left: 0.28em;   /* optical balance for tracking */
+  }
+  .lovy-header__wordmark--sm { font-size: 1.25rem; }
+
+  .lovy-header__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    color: inherit;
+    background: none;
+    border: none;
+    border-radius: var(--lovy-radius-sm);
+    cursor: pointer;
+    text-decoration: none;
+    position: relative;
+  }
+  .lovy-header__icon:hover { background: var(--lovy-surface); }
+  .lovy-header__cart-count {
+    position: absolute;
+    top: 4px; right: 4px;
+    min-width: 16px; height: 16px;
+    padding: 0 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.625rem; font-weight: 700;
+    color: #fff; background: var(--lovy-indigo);
+    border-radius: var(--lovy-radius-pill);
+  }
+
+  /* Off-canvas drawer */
+  .lovy-header__overlay {
+    position: fixed; inset: 0;
+    background: rgba(27, 28, 85, 0.45);
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    z-index: 70;
+  }
+  .lovy-header__overlay.is-open { opacity: 1; visibility: visible; }
+  .lovy-header__drawer {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: min(82vw, 340px);
+    background: #fff;
+    transform: translateX(-100%);
+    visibility: hidden;                 /* keep closed drawer out of tab order + AT */
+    transition: transform 0.28s ease, visibility 0.28s ease;
+    z-index: 80;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .lovy-header__drawer.is-open { transform: translateX(0); visibility: visible; }
+  .lovy-header__drawer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .lovy-header__menu { list-style: none; margin: 0; padding: 0; }
+  .lovy-header__menu li { border-bottom: 1px solid var(--lovy-border); }
+  .lovy-header__menu a {
+    display: block; padding: 15px 4px;
+    color: var(--lovy-ink); text-decoration: none;
+    font-weight: 600; font-size: 1.0625rem;
+  }
+  .lovy-header__menu a:hover { color: var(--lovy-indigo); }
+
+  /* Desktop: clean centered logo (hide burger + icons unless opted in) */
+  @media (min-width: 768px) {
+    .lovy-header__burger { display: none; }
+    .lovy-header:not(.lovy-header--icons-desktop) .lovy-header__right { display: none; }
+    .lovy-header__overlay, .lovy-header__drawer { display: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LOVY Header",
+  "tag": "section",
+  "class": "lovy-header-wrap",
+  "settings": [
+    { "type": "header", "content": "Logo" },
+    { "type": "image_picker", "id": "logo", "label": "Logo image", "info": "Leave empty to use the text wordmark." },
+    { "type": "range", "id": "logo_width", "label": "Logo width", "min": 80, "max": 240, "step": 10, "unit": "px", "default": 120 },
+    { "type": "text", "id": "logo_text", "label": "Wordmark text", "default": "LOVY" },
+    { "type": "header", "content": "Navigation" },
+    { "type": "link_list", "id": "menu", "label": "Menu (drawer on mobile)" },
+    { "type": "header", "content": "Icons" },
+    { "type": "checkbox", "id": "show_search", "label": "Show search icon", "default": true },
+    { "type": "checkbox", "id": "show_cart", "label": "Show cart icon", "default": true },
+    { "type": "checkbox", "id": "show_icons_desktop", "label": "Show icons on desktop", "default": false, "info": "Off matches the Figma (centered logo only)." },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Text / icons", "default": "#23264f" },
+    { "type": "checkbox", "id": "sticky", "label": "Stick to top on scroll", "default": false }
+  ],
+  "presets": [{ "name": "LOVY Header" }]
+}
+{% endschema %}

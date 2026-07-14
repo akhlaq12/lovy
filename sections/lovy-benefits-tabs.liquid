@@ -1,0 +1,215 @@
+{%- comment -%}
+  LOVY — Shop Best Products (tabs)
+  Pill tab switcher; each tab shows a centered product image flanked by four
+  benefit cards. Each tab is a block with a label, image and 4 benefit slots.
+{%- endcomment -%}
+
+{%- render 'lovy-head' -%}
+
+{%- liquid
+  assign s = section.settings
+-%}
+
+<section
+  class="lovy-section lovy-bt"
+  style="
+    --lovy-bt-bg: {{ s.bg_color }};
+    --lovy-bt-active-bg: {{ s.active_bg }};
+    --lovy-bt-active-fg: {{ s.active_fg }};
+    --lovy-pt: {{ s.padding_top }}px;
+    --lovy-pb: {{ s.padding_bottom }}px;
+  "
+>
+  <div class="lovy-container">
+    {% render 'lovy-section-header', eyebrow: s.eyebrow, heading: s.heading, align: 'center' %}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="lovy-bt__tabs" data-lovy-tabs>
+        <div class="lovy-bt__list" role="tablist" aria-label="{{ s.heading | escape }}">
+          {%- for block in section.blocks -%}
+            <button
+              class="lovy-bt__tab"
+              type="button"
+              role="tab"
+              id="lovy-tab-{{ section.id }}-{{ forloop.index }}"
+              aria-controls="lovy-panel-{{ section.id }}-{{ forloop.index }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+              data-lovy-tab
+              {{ block.shopify_attributes }}
+            >{{ block.settings.label }}</button>
+          {%- endfor -%}
+        </div>
+
+        {%- for block in section.blocks -%}
+          <div
+            class="lovy-bt__panel"
+            role="tabpanel"
+            id="lovy-panel-{{ section.id }}-{{ forloop.index }}"
+            aria-labelledby="lovy-tab-{{ section.id }}-{{ forloop.index }}"
+            data-lovy-tab-panel
+            tabindex="0"
+            {% unless forloop.first %}hidden{% endunless %}
+          >
+            <div class="lovy-bt__grid">
+              <div class="lovy-bt__col lovy-bt__col--left">
+                {%- for n in (1..2) -%}
+                  {%- assign t = 'title_' | append: n -%}
+                  {%- assign d = 'text_' | append: n -%}
+                  {%- if block.settings[t] != blank or block.settings[d] != blank -%}
+                    <div class="lovy-bt__card">
+                      <h3 class="lovy-bt__card-title">{{ block.settings[t] }}</h3>
+                      <p class="lovy-bt__card-text">{{ block.settings[d] }}</p>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+
+              <div class="lovy-bt__media">
+                {%- if block.settings.image != blank -%}
+                  {%- assign bt_alt = block.settings.image.alt | default: block.settings.label -%}
+                  {{
+                    block.settings.image
+                    | image_url: width: 700
+                    | image_tag:
+                        loading: 'lazy',
+                        widths: '320,480,600,700',
+                        sizes: '(max-width: 767px) 80vw, 320px',
+                        alt: bt_alt,
+                        class: 'lovy-bt__img'
+                  }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'lovy-bt__img lovy-placeholder' }}
+                {%- endif -%}
+              </div>
+
+              <div class="lovy-bt__col lovy-bt__col--right">
+                {%- for n in (3..4) -%}
+                  {%- assign t = 'title_' | append: n -%}
+                  {%- assign d = 'text_' | append: n -%}
+                  {%- if block.settings[t] != blank or block.settings[d] != blank -%}
+                    <div class="lovy-bt__card">
+                      <h3 class="lovy-bt__card-title">{{ block.settings[t] }}</h3>
+                      <p class="lovy-bt__card-text">{{ block.settings[d] }}</p>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script src="{{ 'lovy-tabs.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .lovy-bt { background: var(--lovy-bt-bg, #fff); }
+
+  .lovy-bt__list {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 12px; margin-bottom: 44px;
+  }
+  .lovy-bt__tab {
+    padding: 12px 26px;
+    border: 1.5px solid var(--lovy-border);
+    border-radius: var(--lovy-radius-sm);
+    background: #fff;
+    color: var(--lovy-ink);
+    font-family: var(--lovy-font);
+    font-size: 0.9375rem; font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+  .lovy-bt__tab:hover { border-color: var(--lovy-bt-active-bg, var(--lovy-indigo)); }
+  .lovy-bt__tab[aria-selected="true"] {
+    background: var(--lovy-bt-active-bg, var(--lovy-indigo));
+    border-color: var(--lovy-bt-active-bg, var(--lovy-indigo));
+    color: var(--lovy-bt-active-fg, #fff);
+  }
+  .lovy-bt__tab:focus-visible { outline: 3px solid var(--lovy-hero-to); outline-offset: 2px; }
+
+  .lovy-bt__grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 28px;
+  }
+  .lovy-bt__col { display: flex; flex-direction: column; gap: 20px; }
+  .lovy-bt__card {
+    border: 1.5px solid var(--lovy-border);
+    border-radius: var(--lovy-radius-md);
+    padding: 18px 20px;
+    text-align: center;
+    background: #fff;
+  }
+  .lovy-bt__card-title { margin: 0 0 6px; font-size: 1rem; font-weight: 700; color: var(--lovy-ink); }
+  .lovy-bt__card-text { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--lovy-body); }
+
+  .lovy-bt__media { display: flex; justify-content: center; }
+  .lovy-bt__img { width: 100%; max-width: 320px; height: auto; object-fit: contain; }
+
+  @media (max-width: 900px) {
+    .lovy-bt__grid { grid-template-columns: 1fr; gap: 20px; }
+    .lovy-bt__media { order: -1; }              /* image first on mobile */
+    .lovy-bt__col { gap: 16px; }
+  }
+  @media (min-width: 560px) and (max-width: 900px) {
+    .lovy-bt__col { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LOVY Shop Best Products",
+  "tag": "section",
+  "class": "lovy-bt-wrap",
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop Best Products" },
+    { "type": "header", "content": "Tab colors" },
+    { "type": "color", "id": "active_bg", "label": "Active tab background", "default": "#2b2a80" },
+    { "type": "color", "id": "active_fg", "label": "Active tab text", "default": "#ffffff" },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ffffff" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Product tab",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Tab label", "default": "UroControl" },
+        { "type": "image_picker", "id": "image", "label": "Product image" },
+        { "type": "header", "content": "Benefit 1 (top-left)" },
+        { "type": "text", "id": "title_1", "label": "Title", "default": "Urinary Leakage" },
+        { "type": "textarea", "id": "text_1", "label": "Description", "default": "Regain confidence with natural support that helps reduce occasional leaks." },
+        { "type": "header", "content": "Benefit 2 (bottom-left)" },
+        { "type": "text", "id": "title_2", "label": "Title", "default": "Urinary Urgency" },
+        { "type": "textarea", "id": "text_2", "label": "Description", "default": "Help reduce sudden urges to urinate and support better bladder control." },
+        { "type": "header", "content": "Benefit 3 (top-right)" },
+        { "type": "text", "id": "title_3", "label": "Title", "default": "Urinary Frequency" },
+        { "type": "textarea", "id": "text_3", "label": "Description", "default": "Help reduce frequent bathroom trips by supporting healthy bladder function." },
+        { "type": "header", "content": "Benefit 4 (bottom-right)" },
+        { "type": "text", "id": "title_4", "label": "Title", "default": "Recurrent UTIs" },
+        { "type": "textarea", "id": "text_4", "label": "Description", "default": "Support a healthy urinary tract and help maintain long-term bladder wellness." }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "LOVY Shop Best Products",
+      "blocks": [
+        { "type": "tab", "settings": { "label": "UroControl" } },
+        { "type": "tab", "settings": { "label": "Product Sample 2" } },
+        { "type": "tab", "settings": { "label": "Product Sample 3" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

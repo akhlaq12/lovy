@@ -1,0 +1,96 @@
+{%- comment -%}
+  LOVY — Trust Marquee
+  Indigo scrolling ticker of value props. Pure-CSS infinite scroll:
+  two identical block groups translate -50% for a seamless loop.
+  Add this section twice in the theme editor to match the design.
+{%- endcomment -%}
+
+{%- render 'lovy-head' -%}
+
+{%- liquid
+  assign s = section.settings
+  assign speed = s.speed | default: 90
+  # Repeat the items enough times per group that a single group always
+  # exceeds the widest viewport — otherwise the translateX(-50%) loop
+  # would leave a visible gap. Adaptive so 3 items or 12 both stay seamless.
+  assign block_count = section.blocks.size
+  assign repeat = 1
+  if block_count > 0
+    assign repeat = 16 | divided_by: block_count | plus: 1
+  endif
+-%}
+
+<div
+  class="lovy-marquee"
+  role="marquee"
+  aria-label="Store highlights"
+  style="
+    --lovy-mq-bg: {{ s.bg_color }};
+    --lovy-mq-fg: {{ s.text_color }};
+    --lovy-mq-speed: {{ speed }}s;
+  "
+>
+  <div class="lovy-marquee__track">
+    {%- comment -%} Two identical groups => seamless CSS loop; each group repeats the items enough to fill the screen {%- endcomment -%}
+    {%- for pass in (1..2) -%}
+      <div class="lovy-marquee__group"{% if pass == 2 %} aria-hidden="true"{% endif %}>
+        {%- for i in (1..repeat) -%}
+          {%- for block in section.blocks -%}
+            {%- comment -%} Editor attributes only on the first canonical instance {%- endcomment -%}
+            <span class="lovy-marquee__item"{% if pass == 1 and i == 1 %} {{ block.shopify_attributes }}{% endif %}>
+              {%- if block.settings.icon != 'none' -%}{% render 'lovy-icon', name: block.settings.icon, size: 15 %}{%- endif -%}
+              <span>{{ block.settings.text }}</span>
+            </span>
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "LOVY Trust Marquee",
+  "tag": "section",
+  "class": "lovy-marquee-section",
+  "settings": [
+    { "type": "range", "id": "speed", "label": "Scroll duration", "min": 10, "max": 150, "step": 5, "unit": "s", "default": 90, "info": "Higher = slower." },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#2b2a80" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#ffffff" }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Free Shipping" },
+        {
+          "type": "select", "id": "icon", "label": "Icon", "default": "truck",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "tag", "label": "Tag" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "leaf", "label": "Leaf" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LOVY Trust Marquee",
+      "blocks": [
+        { "type": "item", "settings": { "text": "Up To 62% Off", "icon": "tag" } },
+        { "type": "item", "settings": { "text": "Free Shipping", "icon": "truck" } },
+        { "type": "item", "settings": { "text": "Sale Ends Today", "icon": "clock" } },
+        { "type": "item", "settings": { "text": "Up To 62% Off", "icon": "tag" } },
+        { "type": "item", "settings": { "text": "Free Shipping", "icon": "truck" } },
+        { "type": "item", "settings": { "text": "Sale Ends Today", "icon": "clock" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

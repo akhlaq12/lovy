@@ -1,0 +1,139 @@
+{%- comment -%}
+  LOVY — Announcement + Countdown bar
+  Indigo top bar: sale message + live countdown timer.
+  All content is merchant-editable via the schema below.
+{%- endcomment -%}
+
+{%- render 'lovy-head' -%}
+
+{%- liquid
+  assign s = section.settings
+  assign deadline = s.deadline | strip | replace: ' ', 'T'
+  # Absolute epoch (seconds) resolved in the STORE timezone, so every visitor
+  # counts down to the same instant regardless of their browser timezone.
+  assign deadline_ts = ''
+  if s.deadline != blank
+    assign deadline_ts = s.deadline | date: '%s'
+  endif
+-%}
+
+{%- comment -%} Sticky must apply to the section wrapper, not an inner element {%- endcomment -%}
+{%- if s.sticky -%}
+  <style>#shopify-section-{{ section.id }}{ position: sticky; top: 0; z-index: 60; }</style>
+{%- endif -%}
+
+<div
+  class="lovy-announce"
+  data-lovy-announcement
+  style="
+    --lovy-announce-bg: {{ s.bg_color }};
+    --lovy-announce-fg: {{ s.text_color }};
+  "
+>
+  <div class="lovy-announce__inner lovy-container">
+    {%- if s.link != blank -%}<a class="lovy-announce__link" href="{{ s.link }}">{%- endif -%}
+      <div class="lovy-announce__msg">
+        {%- if s.sale_title != blank -%}<span class="lovy-announce__title">{{ s.sale_title }}</span>{%- endif -%}
+        {%- if s.subtitle != blank -%}<span class="lovy-announce__sub">{{ s.subtitle }}</span>{%- endif -%}
+      </div>
+    {%- if s.link != blank -%}</a>{%- endif -%}
+
+    {%- if s.show_countdown and deadline != blank -%}
+      <div
+        class="lovy-announce__timer"
+        data-lovy-countdown
+        data-deadline="{{ deadline }}"
+        data-deadline-ts="{{ deadline_ts }}"
+        {% if s.hide_on_expire %}data-expire-hide="true"{% endif %}
+        aria-label="Sale ends in"
+      >
+        <span class="lovy-announce__unit"><span class="lovy-announce__num" data-cd="hours">00</span><span class="lovy-announce__label">{{ s.label_hours }}</span></span>
+        <span class="lovy-announce__sep" aria-hidden="true">:</span>
+        <span class="lovy-announce__unit"><span class="lovy-announce__num" data-cd="mins">00</span><span class="lovy-announce__label">{{ s.label_mins }}</span></span>
+        <span class="lovy-announce__sep" aria-hidden="true">:</span>
+        <span class="lovy-announce__unit"><span class="lovy-announce__num" data-cd="secs">00</span><span class="lovy-announce__label">{{ s.label_secs }}</span></span>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<script src="{{ 'lovy-countdown.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .lovy-announce {
+    background: var(--lovy-announce-bg, var(--lovy-indigo));
+    color: var(--lovy-announce-fg, #fff);
+  }
+  .lovy-announce__inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+    padding-block: 12px;   /* snug — no oversized min-height */
+    text-align: center;
+  }
+  .lovy-announce__link { color: inherit; text-decoration: none; }
+  /* Heading stacked over subheading */
+  .lovy-announce__msg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    line-height: 1.15;
+  }
+  .lovy-announce__title {
+    font-weight: 800;
+    font-size: 1.1875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .lovy-announce__sub { font-size: 0.8125rem; opacity: 0.9; }
+
+  .lovy-announce__timer { display: inline-flex; align-items: flex-start; gap: 10px; }
+  .lovy-announce__unit { display: inline-flex; flex-direction: column; align-items: center; min-width: 40px; }
+  .lovy-announce__num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+  .lovy-announce__label { margin-top: 4px; font-size: 0.6875rem; letter-spacing: 0.04em; opacity: 0.8; text-transform: lowercase; }
+  .lovy-announce__sep { align-self: flex-start; font-weight: 700; font-size: 1.875rem; line-height: 1; opacity: 0.5; }
+
+  @media (max-width: 767px) {
+    .lovy-announce__inner { gap: 18px; padding-inline: 12px; }
+    .lovy-announce__title { font-size: 0.9375rem; }
+    .lovy-announce__sub { display: none; }   /* keep the mobile bar compact */
+    .lovy-announce__unit { min-width: 28px; }
+    .lovy-announce__num { font-size: 1.5rem; }
+    .lovy-announce__label { font-size: 0.5625rem; }
+    .lovy-announce__sep { font-size: 1.25rem; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LOVY Announcement Bar",
+  "tag": "section",
+  "class": "lovy-announce-section",
+  "settings": [
+    { "type": "header", "content": "Message" },
+    { "type": "text", "id": "sale_title", "label": "Sale title", "default": "4TH OF JULY SALE" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Shop Now and Get Up To 62% Off" },
+    { "type": "url", "id": "link", "label": "Link (whole bar)" },
+    { "type": "header", "content": "Countdown" },
+    { "type": "checkbox", "id": "show_countdown", "label": "Show countdown timer", "default": true },
+    { "type": "text", "id": "deadline", "label": "End date & time", "info": "Format: YYYY-MM-DD HH:MM (store local time). E.g. 2026-07-05 23:59", "default": "2026-07-05 23:59" },
+    { "type": "checkbox", "id": "hide_on_expire", "label": "Hide bar when countdown ends", "default": false },
+    { "type": "text", "id": "label_hours", "label": "Hours label", "default": "hours" },
+    { "type": "text", "id": "label_mins", "label": "Minutes label", "default": "mins" },
+    { "type": "text", "id": "label_secs", "label": "Seconds label", "default": "secs" },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#2b2a80" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#ffffff" },
+    { "type": "checkbox", "id": "sticky", "label": "Stick to top on scroll", "default": false }
+  ],
+  "presets": [{ "name": "LOVY Announcement Bar" }]
+}
+{% endschema %}

@@ -1,0 +1,146 @@
+{
+  "sections": {
+    "announcement": {
+      "type": "lovy-announcement-bar",
+      "settings": {}
+    },
+    "header": {
+      "type": "lovy-header",
+      "settings": {}
+    },
+    "marquee_top": {
+      "type": "lovy-marquee",
+      "blocks": {
+        "m1": { "type": "item", "settings": { "text": "Up To 62% Off", "icon": "tag" } },
+        "m2": { "type": "item", "settings": { "text": "Free Shipping", "icon": "truck" } },
+        "m3": { "type": "item", "settings": { "text": "Sale Ends Today", "icon": "clock" } },
+        "m4": { "type": "item", "settings": { "text": "Up To 62% Off", "icon": "tag" } },
+        "m5": { "type": "item", "settings": { "text": "Free Shipping", "icon": "truck" } },
+        "m6": { "type": "item", "settings": { "text": "Sale Ends Today", "icon": "clock" } }
+      },
+      "block_order": ["m1", "m2", "m3", "m4", "m5", "m6"],
+      "settings": {}
+    },
+    "hero": {
+      "type": "lovy-hero",
+      "settings": {}
+    },
+    "products": {
+      "type": "lovy-product-carousel",
+      "settings": {}
+    },
+    "about": {
+      "type": "lovy-about",
+      "blocks": {
+        "f1": { "type": "feature", "settings": { "text": "Supports Leaks & Urgency", "icon": "droplet" } },
+        "f2": { "type": "feature", "settings": { "text": "No More Bathroom Mapping", "icon": "shield" } },
+        "f3": { "type": "feature", "settings": { "text": "Supports Restful Sleep", "icon": "moon" } },
+        "f4": { "type": "feature", "settings": { "text": "Gentle, Natural Formula", "icon": "leaf" } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4"],
+      "settings": {}
+    },
+    "marquee_mid": {
+      "type": "lovy-marquee",
+      "blocks": {
+        "m1": { "type": "item", "settings": { "text": "Up To 62% Off", "icon": "tag" } },
+        "m2": { "type": "item", "settings": { "text": "Free Shipping", "icon": "truck" } },
+        "m3": { "type": "item", "settings": { "text": "Sale Ends Today", "icon": "clock" } },
+        "m4": { "type": "item", "settings": { "text": "Up To 62% Off", "icon": "tag" } },
+        "m5": { "type": "item", "settings": { "text": "Free Shipping", "icon": "truck" } },
+        "m6": { "type": "item", "settings": { "text": "Sale Ends Today", "icon": "clock" } }
+      },
+      "block_order": ["m1", "m2", "m3", "m4", "m5", "m6"],
+      "settings": {}
+    },
+    "benefits_tabs": {
+      "type": "lovy-benefits-tabs",
+      "blocks": {
+        "t1": { "type": "tab", "settings": { "label": "UroControl" } },
+        "t2": {
+          "type": "tab",
+          "settings": {
+            "label": "Product Sample 2",
+            "title_1": "Urinary Leakage",
+            "title_2": "Urinary Urgency",
+            "title_3": "Urinary Frequency",
+            "title_4": "Recurrent UTIs"
+          }
+        },
+        "t3": {
+          "type": "tab",
+          "settings": {
+            "label": "Product Sample 3",
+            "title_1": "Urinary Leakage",
+            "title_2": "Urinary Urgency",
+            "title_3": "Urinary Frequency",
+            "title_4": "Recurrent UTIs"
+          }
+        }
+      },
+      "block_order": ["t1", "t2", "t3"],
+      "settings": {}
+    },
+    "why_choose": {
+      "type": "lovy-why-choose",
+      "blocks": {
+        "c1": { "type": "checklist_item", "settings": { "text": "Reduces urinary leaks." } },
+        "c2": { "type": "checklist_item", "settings": { "text": "Supports restful sleep." } },
+        "c3": { "type": "checklist_item", "settings": { "text": "Drug-free & natural." } },
+        "c4": { "type": "checklist_item", "settings": { "text": "Reliable through the night." } },
+        "c5": { "type": "checklist_item", "settings": { "text": "Better value over time." } }
+      },
+      "block_order": ["c1", "c2", "c3", "c4", "c5"],
+      "settings": {}
+    },
+    "testimonials": {
+      "type": "lovy-testimonials",
+      "blocks": {
+        "r1": { "type": "testimonial", "settings": { "title": "I Was Able to Hold It Until I Got Home", "body": "I rarely post reviews online, but this stuff is awesome! Took about 6-7 weeks to notice a difference, so don't give up! Before, I would have leaks so bad that even with a huge pad on, I would end up having to change clothes and shower. Today, I was out running errands for almost 5 hours, and even though I had the urge to go, I was able to hold it until I got home. And I didn't have to run to the bathroom as soon as I walked through the door!!", "name": "Terry C." } },
+        "r2": { "type": "testimonial", "settings": { "title": "No More Super Diaper", "body": "God bless you! I went from filling a full 13-gallon bag of pull-ups and pads soaked in urine a day to one pad a day! Now I sit here not wearing any pad at all. I'm just wearing plain underwear for the first time in 30 years! And it feels good! And it looks better, too! No more super diapers! I feel like crying happy tears.", "name": "Sandy W." } },
+        "r3": { "type": "testimonial", "settings": { "title": "Thank You for Giving Me My Life Back", "body": "Just had my 70th birthday. I gave birth to 6 kids, and my Daddy died from bladder cancer. I was always anxious going on hikes or to the park with my grandkids, and I was up every hour at night. This seems to have been the missing piece. I only wear a pad on the rare occasion we are on a long car ride and I have been waking up only once during the night to use the restroom!", "name": "Susan M." } },
+        "r4": { "type": "testimonial", "settings": { "title": "This Stuff Works", "body": "Definite proof of this came when I reordered after the first batch. I didn't realize that delivery can take a while, so I ran out. I was okay for a week or so, but then noticed the old symptoms gradually returning. I am back on regular doses and doing fine. I have also reordered to ensure that I won't run out again! I am so pleased and have recommended it to friends. Thank you for a great product.", "name": "Page R." } },
+        "r5": { "type": "testimonial", "settings": { "title": "Now I'm Wearing the Lightest Pad", "body": "I decided to try this product, and it's really made a difference! I have a chronic cough due to bronchiectasis, and I was wearing the heaviest incontinence pad available. Now I'm wearing the lightest! Really great results!", "name": "Malinda M." } }
+      },
+      "block_order": ["r1", "r2", "r3", "r4", "r5"],
+      "settings": {}
+    },
+    "faq": {
+      "type": "lovy-faq",
+      "blocks": {
+        "q1": { "type": "question", "settings": { "question": "How do I use this product?" } },
+        "q2": { "type": "question", "settings": { "question": "What are the ingredients in this formula?" } },
+        "q3": { "type": "question", "settings": { "question": "Is this product vegan?" } },
+        "q4": { "type": "question", "settings": { "question": "Where should I store this product?" } },
+        "q5": { "type": "question", "settings": { "question": "Are there any side effects?" } },
+        "q6": { "type": "question", "settings": { "question": "How long does the jar last?" } }
+      },
+      "block_order": ["q1", "q2", "q3", "q4", "q5", "q6"],
+      "settings": {}
+    },
+    "footer": {
+      "type": "lovy-footer",
+      "blocks": {
+        "l1": { "type": "link", "settings": { "text": "Privacy Policy" } },
+        "l2": { "type": "link", "settings": { "text": "Terms of Service" } },
+        "l3": { "type": "link", "settings": { "text": "Refund Policy" } }
+      },
+      "block_order": ["l1", "l2", "l3"],
+      "settings": {}
+    }
+  },
+  "order": [
+    "announcement",
+    "header",
+    "marquee_top",
+    "hero",
+    "products",
+    "about",
+    "marquee_mid",
+    "benefits_tabs",
+    "why_choose",
+    "testimonials",
+    "faq",
+    "footer"
+  ]
+}

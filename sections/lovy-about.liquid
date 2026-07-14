@@ -1,0 +1,168 @@
+{%- comment -%}
+  LOVY — About / "Feel Confident. Every Day."
+  Rounded surface card: copy + icon feature list + CTA on one side,
+  product image with a guarantee seal on the other. Feature rows and the
+  image side are merchant-configurable.
+{%- endcomment -%}
+
+{%- render 'lovy-head' -%}
+
+{%- liquid
+  assign s = section.settings
+-%}
+
+<section
+  class="lovy-section lovy-about"
+  style="--lovy-pt: {{ s.padding_top }}px; --lovy-pb: {{ s.padding_bottom }}px;"
+>
+  <div class="lovy-container">
+    <div class="lovy-about__card{% if s.image_side == 'left' %} lovy-about__card--flip{% endif %}" style="--lovy-about-bg: {{ s.card_bg }};">
+      <div class="lovy-about__content">
+        {%- if s.eyebrow != blank -%}<p class="lovy-eyebrow">{{ s.eyebrow }}</p>{%- endif -%}
+        {%- if s.heading != blank -%}<h2 class="lovy-heading">{{ s.heading }}</h2>{%- endif -%}
+        {%- if s.paragraph != blank -%}<div class="lovy-text lovy-about__text">{{ s.paragraph }}</div>{%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <ul class="lovy-about__features">
+            {%- for block in section.blocks -%}
+              <li class="lovy-about__feature" {{ block.shopify_attributes }}>
+                <span class="lovy-about__feature-icon">{% render 'lovy-icon', name: block.settings.icon, size: 20 %}</span>
+                <span class="lovy-about__feature-text">{{ block.settings.text }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if s.button_label != blank -%}
+          <div class="lovy-about__cta">{% render 'lovy-button', label: s.button_label, url: s.button_url, style: 'primary' %}</div>
+        {%- endif -%}
+      </div>
+
+      <div class="lovy-about__media">
+        {%- if s.image != blank -%}
+          {%- assign about_alt = s.image.alt | default: s.heading -%}
+          {{
+            s.image
+            | image_url: width: 900
+            | image_tag:
+                loading: 'lazy',
+                widths: '400,600,800,900',
+                sizes: '(max-width: 900px) 90vw, 45vw',
+                alt: about_alt,
+                class: 'lovy-about__img'
+          }}
+        {%- else -%}
+          {{ 'product-2' | placeholder_svg_tag: 'lovy-about__img lovy-placeholder' }}
+        {%- endif -%}
+
+        {%- if s.badge != blank -%}
+          <div class="lovy-about__badge">
+            {{ s.badge | image_url: width: 220 | image_tag: loading: 'lazy', widths: '110,160,220', sizes: '110px', alt: 'Guarantee badge' }}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .lovy-about__card {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 40px;
+    background: var(--lovy-about-bg, var(--lovy-surface));
+    border-radius: var(--lovy-radius-lg);
+    padding: 48px;
+  }
+  .lovy-about__card--flip .lovy-about__content { order: 2; }
+  .lovy-about__card--flip .lovy-about__media { order: 1; }
+
+  .lovy-about__content { display: flex; flex-direction: column; align-items: flex-start; }
+  .lovy-about__content .lovy-heading { margin-bottom: 14px; }
+  .lovy-about__text { max-width: 460px; margin-bottom: 24px; }
+
+  .lovy-about__features {
+    list-style: none; margin: 0 0 28px; padding: 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px;
+    width: 100%;
+  }
+  .lovy-about__feature { display: flex; align-items: center; gap: 10px; }
+  .lovy-about__feature-icon { flex: none; color: var(--lovy-indigo); display: inline-flex; }
+  .lovy-about__feature-text { font-size: 0.9375rem; font-weight: 500; color: var(--lovy-ink); }
+
+  .lovy-about__media { position: relative; display: flex; justify-content: center; }
+  .lovy-about__img { width: 100%; height: auto; object-fit: contain; }
+  .lovy-about__badge {
+    position: absolute; top: -6px; right: 0;
+    width: clamp(78px, 9vw, 118px);
+  }
+  .lovy-about__badge img { width: 100%; height: auto; }
+
+  @media (max-width: 900px) {
+    .lovy-about__card { grid-template-columns: 1fr; gap: 28px; padding: 32px 24px; }
+    .lovy-about__card--flip .lovy-about__content { order: 2; }
+    .lovy-about__card--flip .lovy-about__media { order: 1; }
+  }
+  @media (max-width: 480px) {
+    .lovy-about__features { grid-template-columns: 1fr; }
+    .lovy-about__card { padding: 26px 18px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LOVY About Product",
+  "tag": "section",
+  "class": "lovy-about-wrap",
+  "settings": [
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "ABOUT OUR PRODUCT" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Feel Confident. Every Day." },
+    { "type": "richtext", "id": "paragraph", "label": "Paragraph", "default": "<p>UroControl helps restore healthy bladder function by nourishing estrogen-sensitive tissues and strengthening the body's natural support system to address the root cause of leaks, urgency, and nighttime bladder discomfort.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button text", "default": "Shop Now" },
+    { "type": "url", "id": "button_url", "label": "Button link" },
+    { "type": "header", "content": "Images" },
+    { "type": "image_picker", "id": "image", "label": "Product image" },
+    { "type": "image_picker", "id": "badge", "label": "Guarantee badge (top-right seal)" },
+    { "type": "select", "id": "image_side", "label": "Image side", "default": "right", "options": [ { "value": "left", "label": "Left" }, { "value": "right", "label": "Right" } ] },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#f4f5f6" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Supports Leaks & Urgency" },
+        {
+          "type": "select", "id": "icon", "label": "Icon", "default": "droplet",
+          "options": [
+            { "value": "droplet", "label": "Droplet" },
+            { "value": "moon", "label": "Moon" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "check", "label": "Check" },
+            { "value": "clock", "label": "Clock" }
+          ]
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "LOVY About Product",
+      "blocks": [
+        { "type": "feature", "settings": { "text": "Supports Leaks & Urgency", "icon": "droplet" } },
+        { "type": "feature", "settings": { "text": "No More Bathroom Mapping", "icon": "shield" } },
+        { "type": "feature", "settings": { "text": "Supports Restful Sleep", "icon": "moon" } },
+        { "type": "feature", "settings": { "text": "Gentle, Natural Formula", "icon": "leaf" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

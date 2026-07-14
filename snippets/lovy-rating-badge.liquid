@@ -1,0 +1,33 @@
+{%- comment -%}
+  LOVY rating badge — star row + rich text
+  ("Rated 4.8 Excellent from 15,000+ Customers").
+  Usage: {% render 'lovy-rating-badge', rating: 4.5, text: block.settings.rating_text %}
+  Params:
+    rating - number 0..5 used to fill the stars (default 5)
+    text   - rich/plain text shown after the stars
+{%- endcomment -%}
+{%- liquid
+  assign r = rating | default: 5 | times: 1.0
+  assign full = r | floor
+  assign frac = r | minus: full
+  assign has_half = false
+  if frac >= 0.25 and frac < 0.85
+    assign has_half = true
+  endif
+  assign half_index = full | plus: 1
+-%}
+<span class="lovy-rating">
+  <span class="lovy-visually-hidden">Rated {{ r }} out of 5 stars.</span>
+  <span class="lovy-rating__stars" aria-hidden="true">
+    {%- for i in (1..5) -%}
+      {%- if i <= full -%}
+        {% render 'lovy-icon', name: 'star', size: 16 %}
+      {%- elsif has_half and i == half_index -%}
+        {% render 'lovy-icon', name: 'star-half', size: 16 %}
+      {%- else -%}
+        <span style="color:var(--lovy-border)">{% render 'lovy-icon', name: 'star', size: 16 %}</span>
+      {%- endif -%}
+    {%- endfor -%}
+  </span>
+  {%- if text != blank -%}<span class="lovy-rating__text">{{ text }}</span>{%- endif -%}
+</span>

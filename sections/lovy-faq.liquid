@@ -1,0 +1,124 @@
+{%- comment -%}
+  LOVY — Frequently Asked Questions
+  Native <details>/<summary> accordion — accessible and JS-free.
+  Each Q&A is a block (question text + richtext answer).
+{%- endcomment -%}
+
+{%- render 'lovy-head' -%}
+
+{%- liquid
+  assign s = section.settings
+-%}
+
+<section
+  class="lovy-section lovy-faq"
+  style="
+    --lovy-faq-bg: {{ s.bg_color }};
+    --lovy-pt: {{ s.padding_top }}px;
+    --lovy-pb: {{ s.padding_bottom }}px;
+  "
+>
+  <div class="lovy-container lovy-faq__inner">
+    {% render 'lovy-section-header', eyebrow: s.eyebrow, heading: s.heading, align: 'center' %}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="lovy-faq__list">
+        {%- for block in section.blocks -%}
+          <details class="lovy-faq__item"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+            <summary class="lovy-faq__q">
+              <span class="lovy-faq__q-text">{{ block.settings.question }}</span>
+              <span class="lovy-faq__icon" aria-hidden="true"></span>
+            </summary>
+            <div class="lovy-faq__a">{{ block.settings.answer }}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .lovy-faq { background: var(--lovy-faq-bg, var(--lovy-surface)); }
+  .lovy-faq__inner { max-width: 900px; }
+  .lovy-faq .lovy-section-header { text-align: center; }
+  .lovy-faq .lovy-heading { color: var(--lovy-indigo); }
+
+  .lovy-faq__list { border-top: 1px solid var(--lovy-border); }
+  .lovy-faq__item { border-bottom: 1px solid var(--lovy-border); }
+  .lovy-faq__q {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+    padding: 20px 4px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.9375rem; font-weight: 600; color: var(--lovy-ink);
+  }
+  .lovy-faq__q::-webkit-details-marker { display: none; }
+  .lovy-faq__q:focus-visible { outline: 3px solid var(--lovy-hero-to); outline-offset: 2px; border-radius: 4px; }
+
+  /* CSS plus/minus indicator */
+  .lovy-faq__icon { position: relative; flex: none; width: 16px; height: 16px; }
+  .lovy-faq__icon::before,
+  .lovy-faq__icon::after {
+    content: ""; position: absolute; background: var(--lovy-indigo);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .lovy-faq__icon::before { top: 50%; left: 0; width: 100%; height: 2px; transform: translateY(-50%); }
+  .lovy-faq__icon::after  { left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); }
+  .lovy-faq__item[open] .lovy-faq__icon::after { opacity: 0; transform: translateX(-50%) rotate(90deg); }
+
+  .lovy-faq__a {
+    padding: 0 4px 22px;
+    max-width: 760px;
+    font-size: 0.9375rem; line-height: 1.6; color: var(--lovy-body);
+  }
+  .lovy-faq__a > :first-child { margin-top: 0; }
+  .lovy-faq__a > :last-child { margin-bottom: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lovy-faq__item[open] .lovy-faq__a { animation: lovy-faq-fade 0.25s ease; }
+    @keyframes lovy-faq-fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "LOVY FAQ",
+  "tag": "section",
+  "class": "lovy-faq-wrap",
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#f4f5f6" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 72 }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How do I use this product?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Take the recommended daily serving with water. Consistency matters most — allow several weeks for the full benefit.</p>" },
+        { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    {
+      "name": "LOVY FAQ",
+      "blocks": [
+        { "type": "question", "settings": { "question": "How do I use this product?" } },
+        { "type": "question", "settings": { "question": "What are the ingredients in this formula?" } },
+        { "type": "question", "settings": { "question": "Is this product vegan?" } },
+        { "type": "question", "settings": { "question": "Where should I store this product?" } },
+        { "type": "question", "settings": { "question": "Are there any side effects?" } },
+        { "type": "question", "settings": { "question": "How long does the jar last?" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
